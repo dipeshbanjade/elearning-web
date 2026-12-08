@@ -6,15 +6,15 @@ import {
 import Pagination from "../../../component/Pagination";
 
 interface Category {
-  _id: string;
+  id: number;
   name: string;
 }
 
 interface SubCategory {
-  _id: string;
+  id: number;
   name: string;
   description: string;
-  categoryId: string;
+  categoryId: number;
   isActive?: boolean;
 }
 
@@ -26,7 +26,7 @@ interface SubCategoriesListProps {
   totalPage: number;
   onPageChange: (page: number) => void;
   onEdit: (subCategory: SubCategory) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: number) => void;
 }
 
 export default function SubCategoriesList({
@@ -39,11 +39,11 @@ export default function SubCategoriesList({
   onEdit,
   onDelete,
 }: SubCategoriesListProps) {
-  const categoryNameById = new Map(categories.map((c) => [c._id, c.name]));
-  const findSubCategory = (id: string) => data.find((c) => c._id === id);
+  const categoryNameById = new Map(categories.map((c) => [c.id, c.name]));
+  const findSubCategory = (id: number) => data.find((c) => c.id === id);
 
   const rows = data.map((sub, index) => ({
-    id: sub._id,
+    id: sub.id,
     sn: (currentPage - 1) * pageSize + index + 1,
     name: sub.name,
     category: categoryNameById.get(sub.categoryId) ?? "-",

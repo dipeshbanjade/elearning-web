@@ -15,13 +15,13 @@ interface AssignedSubject {
 interface AssignedGrade {
   subCatId: string;
   subCatName: string;
-  subjectMenu: AssignedSubject[];
+  subjects: AssignedSubject[];
 }
 
 interface AssignedCategory {
   categoryId: string;
   categoryName: string;
-  submenu: AssignedGrade[];
+  grades: AssignedGrade[];
 }
 
 export default function TeacherSidebar({ open, onLinkClick }: Props) {
@@ -30,6 +30,9 @@ export default function TeacherSidebar({ open, onLinkClick }: Props) {
     location.pathname.startsWith("/teacher/content"),
   );
   const [openSubCatId, setOpenSubCatId] = useState("");
+  const [examOpen, setExamOpen] = useState(
+    location.pathname.startsWith("/teacher/exam"),
+  );
 
   const [assignMenu, setAssignMenu] = useState<AssignedCategory[]>([]);
 
@@ -59,7 +62,7 @@ export default function TeacherSidebar({ open, onLinkClick }: Props) {
     setOpenSubCatId((current) => (current === id ? "" : id));
   };
 
-  const grades = assignMenu.flatMap((category) => category.submenu);
+  const grades = assignMenu.flatMap((category) => category.grades);
 
   return (
     <aside
@@ -105,7 +108,7 @@ export default function TeacherSidebar({ open, onLinkClick }: Props) {
 
                     {isOpen && (
                       <ul className="nav flex-column ps-3">
-                        {grade.subjectMenu.map((subject) => (
+                        {grade.subjects.map((subject) => (
                           <li className="nav-item" key={subject.subsubCatId}>
                             <NavLink
                               to={`/teacher/content/${subject.subsubCatId}`}
@@ -116,7 +119,7 @@ export default function TeacherSidebar({ open, onLinkClick }: Props) {
                             </NavLink>
                           </li>
                         ))}
-                        {grade.subjectMenu.length === 0 && (
+                        {grade.subjects.length === 0 && (
                           <li className="nav-item">
                             <span className="text-muted small ps-2">
                               No subjects assigned yet
@@ -168,6 +171,50 @@ export default function TeacherSidebar({ open, onLinkClick }: Props) {
           >
             📝 Assignment
           </NavLink>
+        </li>
+
+        <li className="nav-item">
+          <NavLink
+            to="/teacher/live-class"
+            className={linkClass}
+            onClick={onLinkClick}
+          >
+            🎥 Live Class
+          </NavLink>
+        </li>
+
+        <li className="nav-item">
+          <button
+            type="button"
+            className="btn admin-nav-link d-flex align-items-center text-start w-100"
+            onClick={() => setExamOpen((o) => !o)}
+          >
+            🧾 Exam
+            <span className="ms-auto">{examOpen ? "−" : "+"}</span>
+          </button>
+
+          {examOpen && (
+            <ul className="nav flex-column ps-4">
+              <li className="nav-item">
+                <NavLink
+                  to="/teacher/exam/templates"
+                  className={linkClass}
+                  onClick={onLinkClick}
+                >
+                  Templates
+                </NavLink>
+              </li>
+              <li className="nav-item">
+                <NavLink
+                  to="/teacher/exam/papers"
+                  className={linkClass}
+                  onClick={onLinkClick}
+                >
+                  My Papers
+                </NavLink>
+              </li>
+            </ul>
+          )}
         </li>
       </ul>
     </aside>

@@ -15,7 +15,7 @@ export default function PracticePanel({ chapterTitle, practice }: Props) {
         <p className="practice-empty">No practice questions for this chapter yet.</p>
       ) : (
         practice.map((q, i) => (
-          <PracticeQuestionCard key={q._id} question={q} index={i} />
+          <PracticeQuestionCard key={q.id} question={q} index={i} />
         ))
       )}
     </div>

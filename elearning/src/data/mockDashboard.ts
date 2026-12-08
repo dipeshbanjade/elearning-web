@@ -45,6 +45,10 @@ export type Notice = {
   message: string;
   teacher: string;
   postedAt: string;
+  authorRole?: "sup" | "teacher";
+  image?: string;
+  video?: string;
+  gradeName?: string;
 };
 
 export type ProgressStat = {
@@ -68,8 +72,10 @@ export const mockVideoQuestions: Record<string, VideoQuestion[]> = {
     {
       id: "vq2",
       askedBy: "Bikash Thapa",
-      question: "At 4:30 you moved the 3 to the other side — why did the sign flip?",
-      answer: "Because we subtracted 3 from both sides, not just moved it across.",
+      question:
+        "At 4:30 you moved the 3 to the other side — why did the sign flip?",
+      answer:
+        "Because we subtracted 3 from both sides, not just moved it across.",
       askedAt: "2026-07-08T11:02:00Z",
     },
   ],
@@ -105,7 +111,8 @@ export const mockDiscussion: Record<string, DiscussionMessage[]> = {
       id: "d3",
       author: "Sujata Rai",
       role: "student",
-      message: "Can we get a video on equations with variables on both sides too?",
+      message:
+        "Can we get a video on equations with variables on both sides too?",
       postedAt: "2026-07-08T13:05:00Z",
     },
   ],
@@ -114,7 +121,8 @@ export const mockDiscussion: Record<string, DiscussionMessage[]> = {
       id: "d4",
       author: "Anita Gurung",
       role: "student",
-      message: "The diagram around 6:00 was really helpful for the labeling homework.",
+      message:
+        "The diagram around 6:00 was really helpful for the labeling homework.",
       postedAt: "2026-07-09T10:00:00Z",
     },
   ],
@@ -129,7 +137,8 @@ export const mockAssignments: Assignment[] = [
     teacher: "Mr. Karki",
     dueDate: "2026-07-15",
     status: "pending",
-    description: "Solve questions 1 to 12 on page 34 and upload a photo of your working.",
+    description:
+      "Solve questions 1 to 12 on page 34 and upload a photo of your working.",
   },
   {
     id: "as2",
@@ -139,7 +148,8 @@ export const mockAssignments: Assignment[] = [
     teacher: "Mr. Karki",
     dueDate: "2026-07-18",
     status: "in-progress",
-    description: "10-question quiz covering angle types and the triangle angle sum rule.",
+    description:
+      "10-question quiz covering angle types and the triangle angle sum rule.",
   },
   {
     id: "as3",
@@ -149,7 +159,8 @@ export const mockAssignments: Assignment[] = [
     teacher: "Mrs. Shrestha",
     dueDate: "2026-07-12",
     status: "done",
-    description: "Write up your observations from the onion cell slide under the microscope.",
+    description:
+      "Write up your observations from the onion cell slide under the microscope.",
   },
   {
     id: "as4",
@@ -159,28 +170,89 @@ export const mockAssignments: Assignment[] = [
     teacher: "Ms. Adhikari",
     dueDate: "2026-07-20",
     status: "pending",
-    description: "300-word essay using the structure covered in class — intro, body, conclusion.",
+    description:
+      "300-word essay using the structure covered in class — intro, body, conclusion.",
   },
 ];
 
 export const mockProgress: Record<string, ProgressStat[]> = {
   "sub-math": [
-    { id: "p1", label: "Videos Watched", value: 62, detail: "5 of 8 topic videos watched so far." },
-    { id: "p2", label: "Practice Score", value: 78, detail: "78% average across the practice quizzes you've taken." },
-    { id: "p3", label: "Assignments Completed", value: 40, detail: "2 of 5 assignments submitted." },
-    { id: "p4", label: "Overall Progress", value: 58, detail: "58% of the Mathematics course completed." },
+    {
+      id: "p1",
+      label: "Videos Watched",
+      value: 62,
+      detail: "5 of 8 topic videos watched so far.",
+    },
+    {
+      id: "p2",
+      label: "Practice Score",
+      value: 78,
+      detail: "78% average across the practice quizzes you've taken.",
+    },
+    {
+      id: "p3",
+      label: "Assignments Completed",
+      value: 40,
+      detail: "2 of 5 assignments submitted.",
+    },
+    {
+      id: "p4",
+      label: "Overall Progress",
+      value: 58,
+      detail: "58% of the Mathematics course completed.",
+    },
   ],
   "sub-science": [
-    { id: "p5", label: "Videos Watched", value: 45, detail: "3 of 6 topic videos watched so far." },
-    { id: "p6", label: "Practice Score", value: 66, detail: "66% average across the practice quizzes you've taken." },
-    { id: "p7", label: "Assignments Completed", value: 50, detail: "1 of 2 assignments submitted." },
-    { id: "p8", label: "Overall Progress", value: 49, detail: "49% of the Science course completed." },
+    {
+      id: "p5",
+      label: "Videos Watched",
+      value: 45,
+      detail: "3 of 6 topic videos watched so far.",
+    },
+    {
+      id: "p6",
+      label: "Practice Score",
+      value: 66,
+      detail: "66% average across the practice quizzes you've taken.",
+    },
+    {
+      id: "p7",
+      label: "Assignments Completed",
+      value: 50,
+      detail: "1 of 2 assignments submitted.",
+    },
+    {
+      id: "p8",
+      label: "Overall Progress",
+      value: 49,
+      detail: "49% of the Science course completed.",
+    },
   ],
   "sub-english": [
-    { id: "p9", label: "Videos Watched", value: 33, detail: "1 of 3 topic videos watched so far." },
-    { id: "p10", label: "Practice Score", value: 0, detail: "No practice quizzes attempted yet." },
-    { id: "p11", label: "Assignments Completed", value: 0, detail: "0 of 1 assignment submitted." },
-    { id: "p12", label: "Overall Progress", value: 22, detail: "22% of the English course completed." },
+    {
+      id: "p9",
+      label: "Videos Watched",
+      value: 33,
+      detail: "1 of 3 topic videos watched so far.",
+    },
+    {
+      id: "p10",
+      label: "Practice Score",
+      value: 0,
+      detail: "No practice quizzes attempted yet.",
+    },
+    {
+      id: "p11",
+      label: "Assignments Completed",
+      value: 0,
+      detail: "0 of 1 assignment submitted.",
+    },
+    {
+      id: "p12",
+      label: "Overall Progress",
+      value: 22,
+      detail: "22% of the English course completed.",
+    },
   ],
 };
 
@@ -189,7 +261,8 @@ export const mockNotices: Notice[] = [
     id: "no1",
     subjectId: "sub-math",
     title: "Extra class this Saturday",
-    message: "There will be an extra algebra revision class this Saturday at 10 AM.",
+    message:
+      "There will be an extra algebra revision class this Saturday at 10 AM.",
     teacher: "Mr. Karki",
     postedAt: "2026-07-09T08:00:00Z",
   },
@@ -197,7 +270,8 @@ export const mockNotices: Notice[] = [
     id: "no2",
     subjectId: "sub-science",
     title: "Bring your lab coat",
-    message: "Practical class next week needs a lab coat — please arrange one in advance.",
+    message:
+      "Practical class next week needs a lab coat — please arrange one in advance.",
     teacher: "Mrs. Shrestha",
     postedAt: "2026-07-08T07:30:00Z",
   },
@@ -205,7 +279,8 @@ export const mockNotices: Notice[] = [
     id: "no3",
     subjectId: "sub-english",
     title: "Essay deadline moved",
-    message: "The essay deadline has been pushed to July 20th to allow for more feedback time.",
+    message:
+      "The essay deadline has been pushed to July 20th to allow for more feedback time.",
     teacher: "Ms. Adhikari",
     postedAt: "2026-07-07T14:00:00Z",
   },

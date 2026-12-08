@@ -29,7 +29,9 @@ export default function ContentPanel({ chapter }: Props) {
         <ChapterContentList items={chapter.chapterContent} />
       )}
       {activeTab === "video" && <LearningPanel videos={chapter.chapterVideo} />}
-      {activeTab === "pdf" && <NotebookPanel pdfs={chapter.chapterPdf} />}
+      {activeTab === "pdf" && (
+        <NotebookPanel chapterId={chapter.id} pdfs={chapter.chapterPdf} />
+      )}
       {activeTab === "practice" && (
         <PracticePanel
           chapterTitle={chapter.chapterTitle}

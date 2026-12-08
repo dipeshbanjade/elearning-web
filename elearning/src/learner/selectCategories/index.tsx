@@ -14,7 +14,7 @@ const SUBCATEGORY_ICONS: Record<string, string> = {
   Geography: "🌍",
 };
 
-type SubCategory = { _id: string; name: string; categoryId: string };
+type SubCategory = { id: string; name: string; categoryId: string };
 
 export default function SelectCategories() {
   const navigate = useNavigate();
@@ -73,9 +73,9 @@ export default function SelectCategories() {
 
         {subcategories.map((sub) => (
           <button
-            key={sub._id}
-            className={`subject-btn ${selectedSubcategoryId === sub._id ? "selected" : ""}`}
-            onClick={() => setSelectedSubcategoryId(sub._id)}
+            key={sub.id}
+            className={`subject-btn ${selectedSubcategoryId === sub.id ? "selected" : ""}`}
+            onClick={() => setSelectedSubcategoryId(sub.id)}
             disabled={saving}
           >
             <span className="btn-icon">

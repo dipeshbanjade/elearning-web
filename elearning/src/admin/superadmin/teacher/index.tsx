@@ -1,19 +1,53 @@
 import { useState, useEffect, useCallback } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { checkValidation } from "../validation";
-import { checkEmail, checkPassword } from "../../../helper/helper";
+import {
+  checkEmail,
+  checkPassword,
+  getErrorMessage,
+} from "../../../helper/helper";
+import { loginAsUser } from "../../../helper/impersonation";
 import superAdminApi from "../../../api/superAdminApi";
 import superAdminRoute from "../superAdminRoute";
 import Loading from "../../../helper/Loading";
 import RightPanel from "../../../component/rightPanel";
 import TeacherList from "./lists";
+import UserProfileView, {
+  type ProfileAssignedGrade,
+} from "../../../component/UserProfileView";
 import type { UserRecord } from "../../../propsInterface/Interface";
+import { useToast } from "../../../component/Toast";
+import { useConfirm } from "../../../component/Confirm";
+import { useCategoryScope } from "../../../component/CategoryScope";
 
 const USER_ROLE = "teacher";
 
 interface Category {
-  _id: string;
+  id: number;
   name: string;
+}
+
+interface AssignedSubject {
+  subsubCatId: number;
+  subsubcatName: string;
+}
+
+interface AssignedGrade {
+  subCatId: number;
+  subCatName: string;
+  subjects: AssignedSubject[];
+}
+
+interface AssignedCategory {
+  categoryId: number;
+  categoryName: string;
+  grades: AssignedGrade[];
+}
+
+interface TeacherAssignDoc {
+  userId: number;
+  categories: AssignedCategory[];
 }
 
 const emptyCreateForm = {
@@ -37,14 +71,28 @@ const emptyErrors = {
 };
 
 export default function ManageTeacher() {
+  const { showToast } = useToast();
+  const confirm = useConfirm();
+  const navigate = useNavigate();
+  const { categoryId: categoryFilter } = useCategoryScope();
   const [teachers, setTeachers] = useState<UserRecord[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
 
   const [editingUser, setEditingUser] = useState<UserRecord | null>(null);
+  const [viewingUser, setViewingUser] = useState<UserRecord | null>(null);
+  const [assignments, setAssignments] = useState<TeacherAssignDoc[]>([]);
   const [createForm, setCreateForm] = useState(emptyCreateForm);
   const [editForm, setEditForm] = useState(emptyEditForm);
   const [errors, setErrors] = useState(emptyErrors);
   const [panelOpen, setPanelOpen] = useState(false);
+
+  const [passwordTeacher, setPasswordTeacher] = useState<UserRecord | null>(
+    null,
+  );
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSaving, setPasswordSaving] = useState(false);
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -72,6 +120,15 @@ export default function ManageTeacher() {
     }
   }, []);
 
+  const fetchAssignments = useCallback(async () => {
+    try {
+      const res = await superAdminApi.fetchAllTeacherAssign();
+      setAssignments(res?.data ?? []);
+    } catch (error) {
+      console.error(error);
+    }
+  }, []);
+
   const fetchTeachers = useCallback(async () => {
     try {
       setLoading(true);
@@ -79,6 +136,7 @@ export default function ManageTeacher() {
         page,
         limit,
         search,
+        catId: categoryFilter || undefined,
       });
       if (res) {
         const pagination = res?.pagination ?? {};
@@ -91,7 +149,11 @@ export default function ManageTeacher() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, search]);
+  }, [page, limit, search, categoryFilter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [categoryFilter]);
 
   useEffect(() => {
     let ignore = false;
@@ -102,6 +164,16 @@ export default function ManageTeacher() {
       ignore = true;
     };
   }, [fetchCategoryOptions]);
+
+  useEffect(() => {
+    let ignore = false;
+    (async () => {
+      if (!ignore) await fetchAssignments();
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [fetchAssignments]);
 
   useEffect(() => {
     let ignore = false;
@@ -200,8 +272,10 @@ export default function ManageTeacher() {
         userRole: USER_ROLE,
       });
       await fetchTeachers();
+      showToast("Teacher created successfully.");
     } catch (error) {
       console.error(error);
+      showToast(getErrorMessage(error, "Could not create teacher."), "error");
     }
     resetForm();
   };
@@ -217,8 +291,10 @@ export default function ManageTeacher() {
         catId: editForm.catId,
       });
       await fetchTeachers();
+      showToast("Teacher updated successfully.");
     } catch (error) {
       console.error(error);
+      showToast(getErrorMessage(error, "Could not update teacher."), "error");
     }
     resetForm();
   };
@@ -238,9 +314,105 @@ export default function ManageTeacher() {
     try {
       await superAdminApi.deleteUser(id);
       await fetchTeachers();
+      showToast("Teacher deleted successfully.");
     } catch (error) {
       console.error(error);
+      showToast(getErrorMessage(error, "Could not delete teacher."), "error");
     }
+  };
+
+  const handleChangePassword = (id: string) => {
+    const teacher = teachers.find((item) => item._id === id);
+    if (!teacher) return;
+    setPasswordTeacher(teacher);
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setPasswordError("");
+  };
+
+  const closePasswordModal = () => {
+    if (passwordSaving) return;
+    setPasswordTeacher(null);
+    setPasswordError("");
+  };
+
+  const handlePasswordSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!passwordTeacher) return;
+    if (newPassword.length < 6) {
+      setPasswordError("Password must be at least 6 characters.");
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError("Passwords do not match.");
+      return;
+    }
+
+    try {
+      setPasswordSaving(true);
+      await superAdminApi.changeLearnerPassword(passwordTeacher._id, newPassword);
+      closePasswordModal();
+      showToast("Teacher password changed successfully.");
+    } catch (error) {
+      console.error(error);
+      const message = getErrorMessage(
+        error,
+        "Could not change the teacher password.",
+      );
+      setPasswordError(message);
+      showToast(message, "error");
+    } finally {
+      setPasswordSaving(false);
+    }
+  };
+
+  const handleToggleActive = async (teacher: UserRecord) => {
+    const nextActive = teacher.isActive === false;
+    const ok = await confirm(
+      nextActive
+        ? `Activate ${teacher.fullname}?`
+        : `Deactivate ${teacher.fullname}? They won't be able to log in until reactivated.`,
+      { variant: nextActive ? "primary" : "danger" },
+    );
+    if (!ok) return;
+    try {
+      await superAdminApi.setUserActiveStatus(teacher._id, nextActive);
+      await fetchTeachers();
+      showToast(
+        nextActive
+          ? "Teacher activated successfully."
+          : "Teacher deactivated successfully.",
+      );
+    } catch (error) {
+      console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not update teacher status."),
+        "error",
+      );
+    }
+  };
+
+  const handleLoginAs = async (teacher: UserRecord) => {
+    const ok = await confirm(
+      `You'll be switched into ${teacher.fullname}'s account. Use "Return to Superadmin" in the banner to come back.`,
+      { title: "Log in as this teacher?", confirmLabel: "Log in as" },
+    );
+    if (!ok) return;
+    await loginAsUser(teacher._id, "/teacher", navigate, showToast);
+  };
+
+  const getAssignedGrades = (userId: string): ProfileAssignedGrade[] => {
+    const doc = assignments.find(
+      (assignment) => String(assignment.userId) === String(userId),
+    );
+    if (!doc) return [];
+    return doc.categories
+      .flatMap((category) => category.grades)
+      .map((grade) => ({
+        subCatId: String(grade.subCatId),
+        subCatName: grade.subCatName,
+        subjects: grade.subjects.map((subject) => subject.subsubcatName),
+      }));
   };
 
   return (
@@ -283,6 +455,10 @@ export default function ManageTeacher() {
                 onPageChange={setPage}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onView={setViewingUser}
+                onChangePassword={handleChangePassword}
+                onToggleActive={handleToggleActive}
+                onLoginAs={handleLoginAs}
               />
             ) : (
               <h1>No Teacher Data found</h1>
@@ -343,7 +519,7 @@ export default function ManageTeacher() {
               >
                 <option value="">Select category</option>
                 {categories.map((c) => (
-                  <option key={c._id} value={c._id}>
+                  <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
@@ -411,7 +587,7 @@ export default function ManageTeacher() {
               >
                 <option value="">Select category</option>
                 {categories.map((c) => (
-                  <option key={c._id} value={c._id}>
+                  <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
@@ -427,6 +603,123 @@ export default function ManageTeacher() {
           </form>
         )}
       </RightPanel>
+
+      <RightPanel
+        isOpen={viewingUser !== null}
+        onClose={() => setViewingUser(null)}
+        title="Teacher Profile"
+      >
+        {viewingUser && (
+          <UserProfileView
+            user={viewingUser}
+            assignedGrades={getAssignedGrades(viewingUser._id)}
+          />
+        )}
+      </RightPanel>
+
+      {passwordTeacher && (
+        <div
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closePasswordModal();
+          }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1100,
+            display: "grid",
+            placeItems: "center",
+            padding: "1rem",
+            background: "rgba(15, 23, 42, 0.55)",
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="change-teacher-password-title"
+            style={{
+              width: "min(100%, 430px)",
+              borderRadius: "12px",
+              background: "#fff",
+              boxShadow: "0 20px 60px rgba(15, 23, 42, 0.28)",
+              padding: "1.5rem",
+            }}
+          >
+            <div className="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h2 id="change-teacher-password-title" className="h5 mb-1">
+                  Change teacher password
+                </h2>
+                <p className="text-muted mb-0">{passwordTeacher.fullname}</p>
+              </div>
+              <button
+                type="button"
+                className="btn-close"
+                aria-label="Close"
+                onClick={closePasswordModal}
+                disabled={passwordSaving}
+              />
+            </div>
+
+            <form onSubmit={handlePasswordSubmit}>
+              <div className="mb-3">
+                <label htmlFor="teacher-new-password" className="form-label">
+                  New password
+                </label>
+                <input
+                  id="teacher-new-password"
+                  type="password"
+                  className="form-control"
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  autoFocus
+                  minLength={6}
+                  required
+                />
+              </div>
+              <div className="mb-3">
+                <label
+                  htmlFor="teacher-confirm-password"
+                  className="form-label"
+                >
+                  Confirm password
+                </label>
+                <input
+                  id="teacher-confirm-password"
+                  type="password"
+                  className="form-control"
+                  value={confirmNewPassword}
+                  onChange={(event) =>
+                    setConfirmNewPassword(event.target.value)
+                  }
+                  minLength={6}
+                  required
+                />
+              </div>
+              {passwordError && (
+                <div className="alert alert-danger py-2">{passwordError}</div>
+              )}
+              <div className="d-flex justify-content-end gap-2">
+                <button
+                  type="button"
+                  className="btn btn-light"
+                  onClick={closePasswordModal}
+                  disabled={passwordSaving}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={passwordSaving}
+                >
+                  {passwordSaving ? "Saving..." : "Change password"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

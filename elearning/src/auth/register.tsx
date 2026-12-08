@@ -4,10 +4,13 @@ import {
   checkPassword,
   storeAppDataInLocalstorage,
   setStoredUser,
+  getOrCreateDeviceId,
 } from "../helper/helper";
 import LoginApi from "../api/login";
+import companyProfileApi from "../api/companyProfileApi";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
+import { useToast } from "../component/Toast";
 
 export default function Register() {
   const [formData, setFormData] = useState({
@@ -26,8 +29,18 @@ export default function Register() {
     catIdError: "",
   });
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [registrationOpen, setRegistrationOpen] = useState<boolean | null>(
+    null,
+  );
+  const [companyName, setCompanyName] = useState("");
+  const [tagline, setTagline] = useState("");
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   useEffect(() => {
     storeAppDataInLocalstorage()
@@ -35,26 +48,55 @@ export default function Register() {
       .catch(() => setCategories([]));
   }, []);
 
+  useEffect(() => {
+    companyProfileApi
+      .fetchPublicSettings()
+      .then((res) => {
+        setRegistrationOpen(res?.data?.allowLearnerRegistration ?? true);
+        setCompanyName(res?.data?.schoolName ?? "");
+        setTagline(res?.data?.tagline ?? "");
+      })
+      // Fail open — a broken settings fetch shouldn't lock everyone out.
+      .catch(() => setRegistrationOpen(true));
+  }, []);
+
+  const brandName = companyName || "eLearning";
+
   const set = (field: string, value: string) =>
     setFormData((prev) => ({ ...prev, [field]: value }));
 
   const handleSubmit = async (e: { preventDefault(): void }) => {
     e.preventDefault();
     if (!validate()) return;
+    setFormError("");
     try {
+      setSubmitting(true);
       const register = await LoginApi.userRegister({
         username: formData.username,
         password: formData.password,
         catId: formData.catId,
         confirmPassword: formData.confirmPassword,
         fullname: formData.fullname,
+        deviceId: getOrCreateDeviceId(),
       });
       if (register?.loginUser) {
         setStoredUser(register.loginUser);
         if (register.loginUser.loginStep === 1) navigate("/login-step");
+        return;
       }
+      const message = Array.isArray(register?.message)
+        ? register.message.join(", ")
+        : register?.message;
+      const errorMessage = message || "Could not create your account.";
+      setFormError(errorMessage);
+      showToast(errorMessage, "error");
     } catch (err) {
       console.error("Registration failed", err);
+      const errorMessage = "Something went wrong. Please try again.";
+      setFormError(errorMessage);
+      showToast(errorMessage, "error");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -97,117 +139,181 @@ export default function Register() {
     <div className="auth-page">
       <div className="auth-brand">
         <div className="brand-inner">
-          <div className="brand-logo">
-            eLearning <span className="logo-badge">Pro</span>
+          <div className="brand-logo">{brandName}</div>
+
+          <div className="brand-middle">
+            <h2 className="brand-headline">
+              {tagline || "Start your learning journey today."}
+            </h2>
+
+            {categories.length > 0 && (
+              <div className="brand-offer">
+                <h3 className="brand-offer-title">What we offer</h3>
+                <div className="offer-categories">
+                  {categories.map((cat) => (
+                    <div className="offer-category" key={cat.id}>
+                      <span className="offer-category-name">{cat.name}</span>
+                      {cat.subCategories?.map((sub: any) => (
+                        <span className="offer-chip" key={sub.id}>
+                          {sub.name}
+                        </span>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-          <h2 className="brand-headline">
-            Start your learning<br />journey today.
-          </h2>
-          <p className="brand-sub">
-            Join thousands of learners already growing their skills with
-            expert-led courses and hands-on projects.
-          </p>
-          <ul className="brand-features">
-            <li><span className="check-icon">✓</span>Free to get started</li>
-            <li><span className="check-icon">✓</span>Personalised learning path</li>
-            <li><span className="check-icon">✓</span>Track your progress</li>
-          </ul>
         </div>
       </div>
 
       <div className="auth-form-panel">
         <div className="auth-card">
           <div className="auth-header">
-            <div className="auth-logo-mobile">eLearning</div>
+            <div className="auth-logo-mobile">{brandName}</div>
             <h1>Create account</h1>
             <p>It's free and only takes a minute</p>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="auth-field">
-              <label htmlFor="fullname">Full name</label>
-              <input
-                id="fullname"
-                type="text"
-                placeholder="Jane Doe"
-                value={formData.fullname}
-                onChange={(e) => set("fullname", e.target.value)}
-                className={error.fullnameErr ? "is-error" : ""}
-              />
-              {error.fullnameErr && (
-                <span className="field-error">⚠ {error.fullnameErr}</span>
+          {registrationOpen === false ? (
+            <div className="auth-form-error">
+              <span>⚠</span> Registration is currently closed. Please contact
+              your school administrator, or <a href="/">sign in</a> if you
+              already have an account.
+            </div>
+          ) : (
+            <>
+              {formError && (
+                <div className="auth-form-error">
+                  <span>⚠</span> {formError}
+                </div>
               )}
-            </div>
 
-            <div className="auth-field">
-              <label htmlFor="username">Email address</label>
-              <input
-                id="username"
-                type="email"
-                placeholder="you@example.com"
-                value={formData.username}
-                onChange={(e) => set("username", e.target.value)}
-                className={error.usernameErr ? "is-error" : ""}
-              />
-              {error.usernameErr && (
-                <span className="field-error">⚠ {error.usernameErr}</span>
-              )}
-            </div>
+              <form onSubmit={handleSubmit} noValidate>
+                <div className="auth-field">
+                  <label htmlFor="fullname">Full name</label>
+                  <input
+                    id="fullname"
+                    type="text"
+                    placeholder="Dipesh Banjade"
+                    value={formData.fullname}
+                    onChange={(e) => set("fullname", e.target.value)}
+                    className={error.fullnameErr ? "is-error" : ""}
+                  />
+                  {error.fullnameErr && (
+                    <span className="field-error">⚠ {error.fullnameErr}</span>
+                  )}
+                </div>
 
-            <div className="auth-row">
-              <div className="auth-field">
-                <label htmlFor="password">Password</label>
-                <input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={formData.password}
-                  onChange={(e) => set("password", e.target.value)}
-                  className={error.passwordErr ? "is-error" : ""}
-                />
-                {error.passwordErr && (
-                  <span className="field-error">⚠ {error.passwordErr}</span>
-                )}
-              </div>
+                <div className="auth-field">
+                  <label htmlFor="username">Email address</label>
+                  <input
+                    id="username"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={formData.username}
+                    onChange={(e) => set("username", e.target.value)}
+                    className={error.usernameErr ? "is-error" : ""}
+                  />
+                  {error.usernameErr && (
+                    <span className="field-error">⚠ {error.usernameErr}</span>
+                  )}
+                </div>
 
-              <div className="auth-field">
-                <label htmlFor="confirmPassword">Confirm password</label>
-                <input
-                  id="confirmPassword"
-                  type="password"
-                  placeholder="••••••••"
-                  value={formData.confirmPassword}
-                  onChange={(e) => set("confirmPassword", e.target.value)}
-                  className={error.confirmPasswordErr ? "is-error" : ""}
-                />
-                {error.confirmPasswordErr && (
-                  <span className="field-error">⚠ {error.confirmPasswordErr}</span>
-                )}
-              </div>
-            </div>
+                <div className="auth-row">
+                  <div className="auth-field">
+                    <label htmlFor="password">Password</label>
+                    <div className="auth-password-wrap">
+                      <input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="••••••••"
+                        value={formData.password}
+                        onChange={(e) => set("password", e.target.value)}
+                        className={error.passwordErr ? "is-error" : ""}
+                      />
+                      <button
+                        type="button"
+                        className="password-toggle"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
+                        tabIndex={-1}
+                      >
+                        {showPassword ? "🙈" : "👁"}
+                      </button>
+                    </div>
+                    {error.passwordErr && (
+                      <span className="field-error">⚠ {error.passwordErr}</span>
+                    )}
+                  </div>
 
-            <div className="auth-field">
-              <label htmlFor="catId">Category</label>
-              <select
-                id="catId"
-                value={formData.catId}
-                onChange={(e) => set("catId", e.target.value)}
-                className={error.catIdError ? "is-error" : ""}
-              >
-                <option value="">Select a category…</option>
-                {categories.map((cat: any) => (
-                  <option key={cat._id} value={cat._id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-              {error.catIdError && (
-                <span className="field-error">⚠ {error.catIdError}</span>
-              )}
-            </div>
+                  <div className="auth-field">
+                    <label htmlFor="confirmPassword">Confirm password</label>
+                    <div className="auth-password-wrap">
+                      <input
+                        id="confirmPassword"
+                        type={showConfirmPassword ? "text" : "password"}
+                        placeholder="••••••••"
+                        value={formData.confirmPassword}
+                        onChange={(e) =>
+                          set("confirmPassword", e.target.value)
+                        }
+                        className={error.confirmPasswordErr ? "is-error" : ""}
+                      />
+                      <button
+                        type="button"
+                        className="password-toggle"
+                        onClick={() => setShowConfirmPassword((prev) => !prev)}
+                        aria-label={
+                          showConfirmPassword
+                            ? "Hide password"
+                            : "Show password"
+                        }
+                        tabIndex={-1}
+                      >
+                        {showConfirmPassword ? "🙈" : "👁"}
+                      </button>
+                    </div>
+                    {error.confirmPasswordErr && (
+                      <span className="field-error">
+                        ⚠ {error.confirmPasswordErr}
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-            <button type="submit" className="auth-btn">Create account</button>
-          </form>
+                <div className="auth-field">
+                  <label htmlFor="catId">Category</label>
+                  <select
+                    id="catId"
+                    value={formData.catId}
+                    onChange={(e) => set("catId", e.target.value)}
+                    className={error.catIdError ? "is-error" : ""}
+                  >
+                    <option value="">Select a category…</option>
+                    {categories.map((cat: any) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                  {error.catIdError && (
+                    <span className="field-error">⚠ {error.catIdError}</span>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="auth-btn"
+                  disabled={submitting || registrationOpen === null}
+                >
+                  {submitting ? "Creating account..." : "Create account"}
+                </button>
+              </form>
+            </>
+          )}
 
           <div className="auth-switch">
             Already have an account?<a href="/">Sign in</a>

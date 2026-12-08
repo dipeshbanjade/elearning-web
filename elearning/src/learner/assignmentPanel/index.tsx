@@ -27,8 +27,8 @@ export default function AssignmentPanel({ assignments, onSelect, onViewAll }: Pr
       ) : (
         <ul className="assignment-list">
           {preview.map((a) => (
-            <li key={a._id}>
-              <button className="assignment-item" onClick={() => onSelect(a._id)}>
+            <li key={a.id}>
+              <button className="assignment-item" onClick={() => onSelect(a.id)}>
                 <div className="assignment-item-top">
                   <span className="assignment-title">{a.title}</span>
                 </div>

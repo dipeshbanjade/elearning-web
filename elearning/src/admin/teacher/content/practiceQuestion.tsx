@@ -1,13 +1,24 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
+import { getErrorMessage } from "../../../helper/helper";
 import teacherRoute, {
   type ChapterDetail,
   type ChapterPractice,
 } from "../teacherRoute";
 import RightPanel from "../../../component/rightPanel";
 import RichTextEditor from "../../../component/RichTextEditor";
+import { useToast } from "../../../component/Toast";
+import BulkImportPractice from "./bulkImportPractice";
 
-const emptyPracticeForm = { question: "", options: "", answer: "" };
+const OPTION_LETTERS = ["A", "B", "C", "D"] as const;
+
+const stripHtml = (html: string) => html.replace(/<[^>]*>/g, "").trim();
+
+const emptyPracticeForm = {
+  question: "",
+  options: ["", "", "", ""],
+  answer: "",
+};
 
 export default function PracticeQuestion({
   chapterId,
@@ -18,15 +29,18 @@ export default function PracticeQuestion({
   practices: ChapterPractice[];
   onUpdate: (chapter: ChapterDetail) => void;
 }) {
+  const { showToast } = useToast();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyPracticeForm);
   const [questionError, setQuestionError] = useState("");
+  const [optionsError, setOptionsError] = useState("");
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const resetForm = () => {
     setForm(emptyPracticeForm);
     setQuestionError("");
+    setOptionsError("");
     setEditingId(null);
     setShowForm(false);
   };
@@ -34,35 +48,58 @@ export default function PracticeQuestion({
   const openAddForm = () => {
     setForm(emptyPracticeForm);
     setQuestionError("");
+    setOptionsError("");
     setEditingId(null);
     setShowForm(true);
   };
 
+  const setOption = (index: number, value: string) => {
+    setForm((prev) => {
+      const options = [...prev.options];
+      options[index] = value;
+      return { ...prev, options };
+    });
+    setOptionsError("");
+  };
+
   const handleEdit = (practice: ChapterPractice) => {
+    const options = OPTION_LETTERS.map((_, i) => practice.option?.[i] ?? "");
     setForm({
       question: practice.question,
-      options: (practice.option ?? []).join("\n"),
-      answer: practice.answer,
+      options,
+      answer: OPTION_LETTERS.includes(practice.answer as any)
+        ? practice.answer
+        : "",
     });
     setQuestionError("");
-    setEditingId(practice._id);
+    setOptionsError("");
+    setEditingId(practice.id);
     setShowForm(true);
   };
 
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const questionText = form.question.replace(/<[^>]*>/g, "").trim();
+    const questionText = stripHtml(form.question);
     if (!questionText) {
       setQuestionError("Question is required");
       return;
     }
 
-    const option = form.options
-      .split("\n")
-      .map((o) => o.trim())
-      .filter(Boolean);
+    if (form.options.some((o) => !stripHtml(o))) {
+      setOptionsError("All four options (A–D) are required");
+      return;
+    }
 
-    const payload = { question: form.question, option, answer: form.answer };
+    if (!form.answer) {
+      setOptionsError("Select which option is correct");
+      return;
+    }
+
+    const payload = {
+      question: form.question,
+      option: form.options,
+      answer: form.answer,
+    };
 
     try {
       setSaving(true);
@@ -70,9 +107,18 @@ export default function PracticeQuestion({
         ? await teacherRoute.updateChapterPractice(chapterId, editingId, payload)
         : await teacherRoute.addChapterPractice(chapterId, payload);
       onUpdate(res.data);
+      showToast(
+        editingId
+          ? "Practice question updated successfully."
+          : "Practice question added successfully.",
+      );
       resetForm();
     } catch (error) {
       console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not save practice question."),
+        "error",
+      );
     } finally {
       setSaving(false);
     }
@@ -81,6 +127,7 @@ export default function PracticeQuestion({
   return (
     <div>
       <div className="d-flex justify-content-end mb-3">
+        <BulkImportPractice chapterId={chapterId} onImported={onUpdate} />
         <button
           type="button"
           className="btn btn-primary btn-sm"
@@ -111,28 +158,37 @@ export default function PracticeQuestion({
             )}
           </div>
 
-          <div className="mb-3">
-            <label className="form-label">Options (one per line)</label>
-            <textarea
-              value={form.options}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, options: e.target.value }))
-              }
-              className="form-control"
-              rows={4}
-            />
-          </div>
+          {OPTION_LETTERS.map((letter, i) => (
+            <div className="mb-3" key={letter}>
+              <label className="form-label">Option {letter}</label>
+              <RichTextEditor
+                value={form.options[i]}
+                onChange={(value) => setOption(i, value)}
+                placeholder={`Option ${letter} — use the ƒ button for a LaTeX formula...`}
+              />
+            </div>
+          ))}
+          {optionsError && (
+            <div className="text-danger mt-1 mb-3">{optionsError}</div>
+          )}
 
           <div className="mb-3">
             <label className="form-label">Correct answer</label>
-            <input
-              type="text"
+            <select
+              className="form-select"
               value={form.answer}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, answer: e.target.value }))
-              }
-              className="form-control"
-            />
+              onChange={(e) => {
+                setForm((prev) => ({ ...prev, answer: e.target.value }));
+                setOptionsError("");
+              }}
+            >
+              <option value="">Select the correct option…</option>
+              {OPTION_LETTERS.map((letter) => (
+                <option key={letter} value={letter}>
+                  Option {letter}
+                </option>
+              ))}
+            </select>
           </div>
 
           <button
@@ -157,10 +213,17 @@ export default function PracticeQuestion({
         </thead>
         <tbody>
           {practices.map((practice, index) => (
-            <tr key={practice._id}>
+            <tr key={practice.id}>
               <td>{index + 1}</td>
-              <td dangerouslySetInnerHTML={{ __html: practice.question }} />
-              <td>{practice.option?.join(", ")}</td>
+              <td
+                className="rich-content"
+                dangerouslySetInnerHTML={{ __html: practice.question }}
+              />
+              <td>
+                {(practice.option ?? [])
+                  .map((o, i) => `${OPTION_LETTERS[i] ?? i + 1}) ${stripHtml(o)}`)
+                  .join("  ")}
+              </td>
               <td>{practice.answer}</td>
               <td className="text-end">
                 <button

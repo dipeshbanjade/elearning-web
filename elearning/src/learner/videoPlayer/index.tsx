@@ -14,7 +14,7 @@ function getYoutubeEmbedUrl(url: string): string | null {
 }
 
 export default function VideoPlayer({ video }: Props) {
-  const url = video.videoLink?.url ?? "";
+  const url = video.videoLinkUrl ?? "";
   const embedUrl = getYoutubeEmbedUrl(url);
 
   return (
@@ -22,7 +22,7 @@ export default function VideoPlayer({ video }: Props) {
       {embedUrl ? (
         <div className="video-player-frame">
           <iframe
-            key={video._id}
+            key={video.id}
             className="video-player-iframe"
             src={embedUrl}
             title={video.title ?? "Video"}
@@ -31,7 +31,7 @@ export default function VideoPlayer({ video }: Props) {
           />
         </div>
       ) : (
-        <video key={video._id} className="video-player-el" src={url} controls />
+        <video key={video.id} className="video-player-el" src={url} controls />
       )}
       <div className="video-meta">
         <h2 className="video-title">{video.title ?? "Untitled video"}</h2>

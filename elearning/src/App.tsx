@@ -18,12 +18,20 @@ import Subsubcategories from "./admin/superadmin/subsubcategories";
 import ManageTeacher from "./admin/superadmin/teacher";
 import ClassSubjectAssignment from "./admin/superadmin/teacher/classAssignment";
 import ManageLearner from "./admin/superadmin/learner";
+import SubjectReport from "./admin/superadmin/report";
 import TeacherDashboard from "./admin/teacher";
 import TeacherContent from "./admin/teacher/content";
 import ChapterContent from "./admin/teacher/content/chapterContent";
 import TeacherLearner from "./admin/teacher/teacherLearner";
-import LearnerNotice from "./admin/teacher/notice";
 import Assignment from "./admin/teacher/assignment";
+import TeacherLiveClass from "./admin/teacher/liveClass";
+import SubjectName from "./admin/superadmin/subject/Subject";
+import NoticeManager from "./component/NoticeManager";
+import ExamTemplateList from "./exam/templates/TemplateList";
+import ExamTemplateBuilder from "./exam/templates/TemplateBuilder";
+import ExamPaperList from "./exam/papers/PaperList";
+import ExamPaperBuilder from "./exam/papers/PaperBuilder";
+import ExamPaperPreview from "./exam/papers/PaperPreview";
 function App() {
   return (
     <Router>
@@ -57,6 +65,17 @@ function App() {
           }
         />
 
+        <Route
+          path="/change-password"
+          element={
+            <UserRoute>
+              <UserLayout>
+                <Dashboard />
+              </UserLayout>
+            </UserRoute>
+          }
+        />
+
         {/* Subject page — also user-protected */}
         <Route
           path="/subject/:id"
@@ -77,6 +96,7 @@ function App() {
           <Route path="setting/company-profile" element={<CompanyProfile />} />
           <Route path="setting/categories" element={<Categories />} />
           <Route path="setting/subcategories" element={<Subcategories />} />
+          <Route path="setting/subject" element={<SubjectName />} />
           <Route
             path="setting/subsubcategories"
             element={<Subsubcategories />}
@@ -87,6 +107,27 @@ function App() {
             element={<ClassSubjectAssignment />}
           />
           <Route path="learner" element={<ManageLearner />} />
+          <Route path="report" element={<SubjectReport />} />
+          <Route path="notice" element={<NoticeManager />} />
+          <Route path="exam/templates" element={<ExamTemplateList />} />
+          <Route
+            path="exam/templates/new"
+            element={<ExamTemplateBuilder />}
+          />
+          <Route
+            path="exam/templates/:id/edit"
+            element={<ExamTemplateBuilder />}
+          />
+          <Route path="exam/papers" element={<ExamPaperList />} />
+          <Route path="exam/papers/new" element={<ExamPaperBuilder />} />
+          <Route
+            path="exam/papers/:id/edit"
+            element={<ExamPaperBuilder />}
+          />
+          <Route
+            path="exam/papers/:id/preview"
+            element={<ExamPaperPreview />}
+          />
         </Route>
 
         {/* Teacher-protected  (role: teacher) */}
@@ -105,8 +146,28 @@ function App() {
             path="content/:id/chapter/:chapterId"
             element={<ChapterContent />}
           />
-          <Route path="notice" element={<LearnerNotice />} />
+          <Route path="notice" element={<NoticeManager />} />
           <Route path="assignment" element={<Assignment />} />
+          <Route path="live-class" element={<TeacherLiveClass />} />
+          <Route path="exam/templates" element={<ExamTemplateList />} />
+          <Route
+            path="exam/templates/new"
+            element={<ExamTemplateBuilder />}
+          />
+          <Route
+            path="exam/templates/:id/edit"
+            element={<ExamTemplateBuilder />}
+          />
+          <Route path="exam/papers" element={<ExamPaperList />} />
+          <Route path="exam/papers/new" element={<ExamPaperBuilder />} />
+          <Route
+            path="exam/papers/:id/edit"
+            element={<ExamPaperBuilder />}
+          />
+          <Route
+            path="exam/papers/:id/preview"
+            element={<ExamPaperPreview />}
+          />
         </Route>
       </Routes>
     </Router>

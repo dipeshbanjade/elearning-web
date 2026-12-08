@@ -29,14 +29,13 @@ class LoginApi {
     catId: string;
     confirmPassword: string;
     fullname: string;
+    deviceId?: string;
   }) {
-    console.log("reached");
     const addData = {
       ...data,
       userRole: "user",
       loginStep: 1,
     };
-    console.log(addData, "send data");
     try {
       const signUp = await axios({
         url: `${this.baseUrl}/register`,
@@ -46,10 +45,14 @@ class LoginApi {
         method: "post",
         data: addData,
       });
-      console.log("datasend", signUp);
       return signUp.data;
-    } catch (error) {
-      console.log(error);
+    } catch (error: any) {
+      return (
+        error?.response?.data ?? {
+          success: false,
+          message: "Registration failed. Please try again.",
+        }
+      );
     }
   }
 
@@ -65,6 +68,28 @@ class LoginApi {
       return logout.data;
     } catch (error) {
       console.log(error);
+    }
+  }
+
+  async changePassword(oldPassword: string, newPassword: string) {
+    try {
+      const res = await axios({
+        method: "post",
+        url: `${this.baseUrl}/change-password`,
+        data: { oldPassword, newPassword },
+        withCredentials: true,
+        headers: {
+          Authorization: `Bearer ${JSON.parse(localStorage.getItem("user") || "{}").token || ""}`,
+        },
+      });
+      return res.data;
+    } catch (error: any) {
+      return (
+        error?.response?.data ?? {
+          success: false,
+          message: "Could not change your password.",
+        }
+      );
     }
   }
 
@@ -106,6 +131,40 @@ class LoginApi {
         method: "post",
         url,
         data: { subCategoriesId },
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      });
+      return res?.data;
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async fetchSubSubCategories(userToken: string, subCategoryId: string) {
+    const url = `${this.baseUrl}/admin/subsubcategories`;
+    try {
+      const res = await axios({
+        method: "get",
+        url,
+        params: { subCategoryId, limit: 1000 },
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      });
+      return res?.data;
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async saveUserSubjects(userToken: string, subSubCategoryIds: string[]) {
+    const url = `${this.baseUrl}/user-subjects`;
+    try {
+      const res = await axios({
+        method: "post",
+        url,
+        data: { subSubCategoryIds },
         headers: {
           Authorization: `Bearer ${userToken}`,
         },

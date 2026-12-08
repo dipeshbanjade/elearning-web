@@ -4,6 +4,27 @@ import LoginApi from "../api/login";
 import { getStoredUser, clearStoredUser } from "../helper/helper";
 import Loading from "../helper/Loading";
 import AdminSidebar from "./AdminSidebar";
+import { CategoryScopeProvider, useCategoryScope } from "../component/CategoryScope";
+
+function CategoryScopeSwitcher() {
+  const { categories, categoryId, setCategoryId } = useCategoryScope();
+
+  return (
+    <select
+      className="nav-category-switcher"
+      value={categoryId}
+      onChange={(e) => setCategoryId(e.target.value)}
+      aria-label="Switch category scope"
+    >
+      <option value="">All categories</option>
+      {categories.map((c) => (
+        <option key={c.id} value={c.id}>
+          {c.name}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 export default function SuperAdminLayout() {
   const navigate = useNavigate();
@@ -46,67 +67,71 @@ export default function SuperAdminLayout() {
   if (loggingOut) return <Loading />;
 
   return (
-    <div className="app-layout">
-      <nav className="app-nav">
-        <div className="d-flex align-items-center gap-3">
-          <button
-            type="button"
-            className="navbar-toggler admin-toggler"
-            onClick={() => setSidebarOpen((o) => !o)}
-            aria-label="Toggle menu"
-          >
-            <span className="navbar-toggler-icon" />
-          </button>
+    <CategoryScopeProvider>
+      <div className="app-layout">
+        <nav className="app-nav">
+          <div className="d-flex align-items-center gap-3">
+            <button
+              type="button"
+              className="navbar-toggler admin-toggler"
+              onClick={() => setSidebarOpen((o) => !o)}
+              aria-label="Toggle menu"
+            >
+              <span className="navbar-toggler-icon" />
+            </button>
 
-          <Link to="/admin" className="nav-logo" onClick={() => setSidebarOpen(false)}>
-            eLearning Admin
-          </Link>
-        </div>
+            <Link to="/admin" className="nav-logo" onClick={() => setSidebarOpen(false)}>
+              eLearning Admin
+            </Link>
 
-        <div className="nav-right" ref={dropdownRef}>
-          <button
-            className="nav-avatar-btn"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-          >
-            <span className="avatar-circle">{initial}</span>
-            <span className="avatar-name">{fullname}</span>
-            <span className={`avatar-chevron ${open ? "open" : ""}`}>▼</span>
-          </button>
+            <CategoryScopeSwitcher />
+          </div>
 
-          {open && (
-            <div className="nav-dropdown">
-              <div className="dd-user">
-                <div className="dd-user-name">{fullname}</div>
-                <span className="dd-user-role">{user?.userRole ?? "admin"}</span>
+          <div className="nav-right" ref={dropdownRef}>
+            <button
+              className="nav-avatar-btn"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+            >
+              <span className="avatar-circle">{initial}</span>
+              <span className="avatar-name">{fullname}</span>
+              <span className={`avatar-chevron ${open ? "open" : ""}`}>▼</span>
+            </button>
+
+            {open && (
+              <div className="nav-dropdown">
+                <div className="dd-user">
+                  <div className="dd-user-name">{fullname}</div>
+                  <span className="dd-user-role">{user?.userRole ?? "admin"}</span>
+                </div>
+
+                <div className="dd-menu">
+                  <button className="dd-item danger" onClick={handleLogout}>
+                    <span className="dd-icon">🚪</span>
+                    Logout
+                  </button>
+                </div>
               </div>
+            )}
+          </div>
+        </nav>
 
-              <div className="dd-menu">
-                <button className="dd-item danger" onClick={handleLogout}>
-                  <span className="dd-icon">🚪</span>
-                  Logout
-                </button>
-              </div>
-            </div>
+        <div className="admin-shell">
+          {sidebarOpen && (
+            <div
+              className="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 sidebar-backdrop"
+              style={{ pointerEvents: "auto" }}
+              onClick={() => setSidebarOpen(false)}
+            />
           )}
+
+          <AdminSidebar open={sidebarOpen} onLinkClick={() => setSidebarOpen(false)} />
+
+          <main className="admin-content">
+            <Outlet />
+          </main>
         </div>
-      </nav>
-
-      <div className="admin-shell">
-        {sidebarOpen && (
-          <div
-            className="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 sidebar-backdrop"
-            style={{ pointerEvents: "auto" }}
-            onClick={() => setSidebarOpen(false)}
-          />
-        )}
-
-        <AdminSidebar open={sidebarOpen} onLinkClick={() => setSidebarOpen(false)} />
-
-        <main className="admin-content">
-          <Outlet />
-        </main>
       </div>
-    </div>
+    </CategoryScopeProvider>
   );
 }

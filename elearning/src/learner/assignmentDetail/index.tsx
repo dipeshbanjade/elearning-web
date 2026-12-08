@@ -20,7 +20,7 @@ export default function AssignmentDetail({ assignment }: Props) {
 
       {assignment.hint && (
         <div
-          className="detail-view-body"
+          className="detail-view-body rich-content"
           dangerouslySetInnerHTML={{ __html: assignment.hint }}
         />
       )}

@@ -5,33 +5,42 @@ import {
 } from "@mui/x-data-grid";
 import Pagination from "../../../component/Pagination";
 
+interface Category {
+  id: number;
+  name: string;
+}
+
 interface SubCategory {
-  _id: string;
+  id: number;
   name: string;
 }
 
 interface SubSubCategory {
-  _id: string;
+  id: number;
   name: string;
   description: string;
-  categoryId: string;
-  subCategoryId: string;
+  categoryId: number;
+  subCategoryId: number;
   isActive?: boolean;
+  googleMeetEnabled?: boolean;
 }
 
 interface SubSubCategoriesListProps {
   data: SubSubCategory[];
+  categories: Category[];
   subCategories: SubCategory[];
   currentPage: number;
   pageSize: number;
   totalPage: number;
   onPageChange: (page: number) => void;
   onEdit: (subSubCategory: SubSubCategory) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: number) => void;
+  onToggleGoogleMeet?: (id: number, enabled: boolean) => void;
 }
 
 export default function SubSubCategoriesList({
   data,
+  categories,
   subCategories,
   currentPage,
   pageSize,
@@ -39,16 +48,20 @@ export default function SubSubCategoriesList({
   onPageChange,
   onEdit,
   onDelete,
+  onToggleGoogleMeet,
 }: SubSubCategoriesListProps) {
-  const subCategoryNameById = new Map(subCategories.map((c) => [c._id, c.name]));
-  const findSubSubCategory = (id: string) => data.find((c) => c._id === id);
+  const categoryNameById = new Map(categories.map((c) => [c.id, c.name]));
+  const subCategoryNameById = new Map(subCategories.map((c) => [c.id, c.name]));
+  const findSubSubCategory = (id: number) => data.find((c) => c.id === id);
 
   const rows = data.map((subSub, index) => ({
-    id: subSub._id,
+    id: subSub.id,
     sn: (currentPage - 1) * pageSize + index + 1,
     name: subSub.name,
+    category: categoryNameById.get(subSub.categoryId) ?? "-",
     subCategory: subCategoryNameById.get(subSub.subCategoryId) ?? "-",
     status: subSub.isActive,
+    googleMeetEnabled: subSub.googleMeetEnabled,
   }));
 
   const columns: GridColDef[] = [
@@ -58,6 +71,11 @@ export default function SubSubCategoriesList({
       width: 80,
       sortable: false,
       filterable: false,
+    },
+    {
+      field: "category",
+      headerName: "Category",
+      width: 150,
     },
     {
       field: "subCategory",
@@ -75,6 +93,27 @@ export default function SubSubCategoriesList({
       width: 150,
       renderCell: (params: GridRenderCellParams) =>
         params.value ? "Active" : "Inactive",
+    },
+    {
+      field: "googleMeetEnabled",
+      headerName: "Google Meet",
+      width: 140,
+      sortable: false,
+      filterable: false,
+      renderCell: (params: GridRenderCellParams) => (
+        <div className="form-check form-switch mb-0">
+          <input
+            className="form-check-input"
+            type="checkbox"
+            role="switch"
+            checked={!!params.value}
+            onChange={(e) =>
+              onToggleGoogleMeet?.(params.row.id, e.target.checked)
+            }
+            disabled={!onToggleGoogleMeet}
+          />
+        </div>
+      ),
     },
     {
       field: "action",

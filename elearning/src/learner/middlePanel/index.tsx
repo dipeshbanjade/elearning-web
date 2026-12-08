@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { mockNotices, mockProgress } from "../../data/mockDashboard";
+import { mockProgress } from "../../data/mockDashboard";
+import type { Notice } from "../../data/mockDashboard";
 import type { MiddleView } from "../middleView";
 import type { Chapter, SidebarAssignment } from "../types";
 import ContentPanel from "../contentPanel";
@@ -17,6 +18,7 @@ interface Props {
   subjectName: string;
   onNavigate: (view: MiddleView) => void;
   onClose: () => void;
+  notices: Notice[];
 }
 
 export default function MiddlePanel({
@@ -27,18 +29,25 @@ export default function MiddlePanel({
   subjectName,
   onNavigate,
   onClose,
+  notices,
 }: Props) {
   let body: ReactNode = null;
 
   if (view.kind === "chapter") {
-    const chapter = chapters.find((c) => c._id === view.chapterId) ?? chapters[0];
-    body = <ContentPanel key={chapter?._id} chapter={chapter} />;
+    const chapter =
+      chapters.find((c) => c.id === view.chapterId) ?? chapters[0];
+    body = <ContentPanel key={chapter?.id} chapter={chapter} />;
   } else if (view.kind === "progress") {
-    body = <ProgressDetail subjectName={subjectName} stats={mockProgress[subjectId] ?? []} />;
+    body = (
+      <ProgressDetail
+        subjectName={subjectName}
+        stats={mockProgress[subjectId] ?? []}
+      />
+    );
   } else if (view.kind === "assignment") {
-    const assignment = assignments.find((a) => a._id === view.assignmentId);
+    const assignment = assignments.find((a) => a.id === view.assignmentId);
     body = assignment ? (
-      <AssignmentDetail key={assignment._id} assignment={assignment} />
+      <AssignmentDetail key={assignment.id} assignment={assignment} />
     ) : (
       <p className="side-panel-empty">Assignment not found.</p>
     );
@@ -46,18 +55,19 @@ export default function MiddlePanel({
     body = (
       <AssignmentListView
         assignments={assignments}
-        onSelect={(assignmentId) => onNavigate({ kind: "assignment", assignmentId })}
+        onSelect={(assignmentId) =>
+          onNavigate({ kind: "assignment", assignmentId })
+        }
       />
     );
   } else if (view.kind === "notice") {
-    const notice = mockNotices.find((n) => n.id === view.noticeId);
+    const notice = notices.find((n) => n.id === view.noticeId);
     body = notice ? (
       <NoticeDetail notice={notice} />
     ) : (
       <p className="side-panel-empty">Notice not found.</p>
     );
   } else if (view.kind === "notices-all") {
-    const notices = mockNotices.filter((n) => n.subjectId === subjectId);
     body = (
       <NoticeListView
         notices={notices}

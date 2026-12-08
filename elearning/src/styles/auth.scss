@@ -50,8 +50,7 @@ body {
       display: flex;
       flex: 0 0 46%;
       flex-direction: column;
-      justify-content: center;
-      padding: 4rem 3.5rem;
+      padding: 3rem 3.5rem;
       background: linear-gradient(150deg, $primary 0%, $primary-dark 55%, color.adjust($primary-dark, $lightness: -10%) 100%);
       position: relative;
       overflow: hidden;
@@ -79,17 +78,26 @@ body {
       background: rgba(255,255,255,.04);
     }
 
-    .brand-inner { position: relative; z-index: 1; }
+    // Fills the brand panel's full height so .brand-middle below can
+    // center itself in whatever space the logo doesn't take — keeps
+    // everything on screen without the page needing to scroll.
+    .brand-inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
 
     .brand-logo {
       display: inline-flex;
       align-items: center;
       gap: .5rem;
-      font-size: 1.5rem;
+      font-size: 1.4rem;
       font-weight: 800;
       color: $white;
       letter-spacing: -.5px;
-      margin-bottom: 3.5rem;
+      flex-shrink: 0;
 
       .logo-badge {
         background: rgba(255,255,255,.18);
@@ -99,21 +107,30 @@ body {
       }
     }
 
+    // Headline + "what we offer" together, vertically centered in the
+    // space left under the logo.
+    .brand-middle {
+      margin-top: auto;
+      margin-bottom: auto;
+      padding: 1.5rem 0;
+      min-height: 0;
+    }
+
     .brand-headline {
-      font-size: 2.4rem;
+      font-size: 1.9rem;
       font-weight: 800;
       color: $white;
-      line-height: 1.2;
+      line-height: 1.25;
       letter-spacing: -.5px;
-      margin-bottom: .75rem;
+      margin: 0 0 .5rem;
     }
 
     .brand-sub {
-      font-size: 1rem;
+      font-size: .95rem;
       color: rgba(255,255,255,.7);
-      line-height: 1.75;
-      max-width: 360px;
-      margin-bottom: 3rem;
+      line-height: 1.6;
+      max-width: 400px;
+      margin: 0 0 1.5rem;
     }
 
     .brand-features {
@@ -141,6 +158,74 @@ body {
           font-size: .65rem;
           font-weight: 900;
         }
+      }
+    }
+
+    .brand-offer {
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255,255,255,.14);
+    }
+
+    .brand-offer-title {
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.55);
+      margin: 0 0 1rem;
+    }
+
+    // Capped and independently scrollable — however many categories get
+    // added later, this never grows the page itself past the viewport.
+    .offer-categories {
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      max-height: 34vh;
+      overflow-y: auto;
+      padding-right: .35rem;
+      margin-right: -.35rem;
+
+      &::-webkit-scrollbar { width: 6px; }
+      &::-webkit-scrollbar-track { background: transparent; }
+      &::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,.25);
+        border-radius: 999px;
+      }
+    }
+
+    .offer-category {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .offer-category-name {
+      display: inline-flex;
+      align-items: center;
+      font-size: .78rem;
+      font-weight: 700;
+      color: $white;
+      background: rgba(255,255,255,.16);
+      border-radius: 999px;
+      padding: .32rem .75rem;
+    }
+
+    .offer-chip {
+      font-size: .78rem;
+      font-weight: 500;
+      color: rgba(255,255,255,.8);
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      padding: .3rem .7rem;
+      transition: background .15s, color .15s;
+
+      &:hover {
+        background: rgba(255,255,255,.16);
+        color: $white;
       }
     }
   }
@@ -244,6 +329,30 @@ body {
 
     select { appearance: none; cursor: pointer; }
 
+    .auth-password-wrap {
+      position: relative;
+
+      input { padding-right: 2.6rem; }
+
+      .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: .65rem;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        padding: .3rem;
+        cursor: pointer;
+        color: #94A3B8;
+        line-height: 0;
+
+        &:hover { color: $text; }
+      }
+    }
+
     .field-error {
       display: flex;
       align-items: center;
@@ -308,6 +417,23 @@ body {
       margin-left: .25rem;
       &:hover { text-decoration: underline; }
     }
+  }
+
+  .auth-switch-disabled {
+    display: inline-block;
+    color: $text-muted;
+    font-weight: 600;
+    margin-left: .25rem;
+    cursor: not-allowed;
+    text-decoration: line-through;
+    opacity: .7;
+  }
+
+  .auth-switch-note {
+    text-align: center;
+    margin-top: .4rem;
+    font-size: .78rem;
+    color: $error;
   }
 
   // ── Two-column row for name fields ──────────────────────
@@ -526,6 +652,31 @@ body {
         opacity: .4;
         cursor: not-allowed;
         transform: none;
+      }
+    }
+
+    .step-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .75rem 1.5rem;
+      background: transparent;
+      color: $text-muted;
+      border: 1px solid $border;
+      border-radius: $radius;
+      font-size: .92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .18s;
+
+      &:hover:not(:disabled) {
+        border-color: $primary;
+        color: $primary;
+      }
+
+      &:disabled {
+        opacity: .4;
+        cursor: not-allowed;
       }
     }
   }

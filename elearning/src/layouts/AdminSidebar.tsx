@@ -14,6 +14,9 @@ export default function AdminSidebar({ open, onLinkClick }: Props) {
   const [teacherOpen, setTeacherOpen] = useState(
     location.pathname.startsWith("/admin/teacher"),
   );
+  const [examOpen, setExamOpen] = useState(
+    location.pathname.startsWith("/admin/exam"),
+  );
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `nav-link admin-nav-link ${isActive ? "active" : ""}`;
@@ -77,6 +80,16 @@ export default function AdminSidebar({ open, onLinkClick }: Props) {
                   Subsubcategories
                 </NavLink>
               </li>
+
+              <li className="nav-item">
+                <NavLink
+                  to="/admin/setting/subject"
+                  className={linkClass}
+                  onClick={onLinkClick}
+                >
+                  Subject
+                </NavLink>
+              </li>
             </ul>
           )}
         </li>
@@ -116,12 +129,64 @@ export default function AdminSidebar({ open, onLinkClick }: Props) {
         </li>
 
         <li className="nav-item">
+          <button
+            type="button"
+            className="btn admin-nav-link d-flex align-items-center text-start w-100"
+            onClick={() => setExamOpen((o) => !o)}
+          >
+            🧾 Exam
+            <span className="ms-auto">{examOpen ? "−" : "+"}</span>
+          </button>
+
+          {examOpen && (
+            <ul className="nav flex-column ps-4">
+              <li className="nav-item">
+                <NavLink
+                  to="/admin/exam/templates"
+                  className={linkClass}
+                  onClick={onLinkClick}
+                >
+                  Templates
+                </NavLink>
+              </li>
+              <li className="nav-item">
+                <NavLink
+                  to="/admin/exam/papers"
+                  className={linkClass}
+                  onClick={onLinkClick}
+                >
+                  Papers
+                </NavLink>
+              </li>
+            </ul>
+          )}
+        </li>
+
+        <li className="nav-item">
           <NavLink
             to="/admin/learner"
             className={linkClass}
             onClick={onLinkClick}
           >
             🎓 Learner
+          </NavLink>
+        </li>
+        <li className="nav-item">
+          <NavLink
+            to="/admin/report"
+            className={linkClass}
+            onClick={onLinkClick}
+          >
+            📊 Report
+          </NavLink>
+        </li>
+        <li className="nav-item">
+          <NavLink
+            to="/admin/notice"
+            className={linkClass}
+            onClick={onLinkClick}
+          >
+            📢 Notice
           </NavLink>
         </li>
       </ul>

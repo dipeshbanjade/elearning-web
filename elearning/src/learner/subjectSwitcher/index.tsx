@@ -43,7 +43,7 @@ export default function SubjectSwitcher({
   onChange,
 }: Props) {
   const options: Option[] = subjectList.map((s) => ({
-    value: s._id,
+    value: s.id,
     label: s.name,
   }));
 

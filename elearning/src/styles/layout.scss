@@ -1,15 +1,15 @@
 // ============================================================
 // Shared tokens (keep in sync with auth.scss)
 // ============================================================
-$primary:       #4F46E5;
-$primary-dark:  #3730A3;
-$primary-light: #EEF2FF;
-$bg:            #F1F5F9;
-$text:          #1E293B;
-$text-muted:    #64748B;
-$border:        #E2E8F0;
-$white:         #FFFFFF;
-$error:         #EF4444;
+$primary: #4f46e5;
+$primary-dark: #3730a3;
+$primary-light: #eef2ff;
+$bg: #f1f5f9;
+$text: #1e293b;
+$text-muted: #64748b;
+$border: #e2e8f0;
+$white: #ffffff;
+$error: #ef4444;
 
 // ============================================================
 // MASTER LAYOUT SHELL
@@ -24,6 +24,79 @@ $error:         #EF4444;
 // ============================================================
 // NAVBAR
 // ============================================================
+.impersonation-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 1rem;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  border-bottom: 1px solid #fde68a;
+}
+
+.impersonation-banner-btn {
+  border: 1px solid #92400e;
+  background: transparent;
+  color: #92400e;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #92400e;
+    color: $white;
+  }
+}
+
+// ============================================================
+// CONFIRM MODAL — app-styled stand-in for window.confirm
+// ============================================================
+.confirm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.confirm-modal {
+  width: min(100%, 420px);
+  border-radius: 12px;
+  background: $white;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.28);
+  padding: 1.5rem;
+}
+
+.confirm-modal-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: $text;
+  margin: 0 0 0.6rem;
+}
+
+.confirm-modal-message {
+  font-size: 0.9rem;
+  color: $text-muted;
+  margin: 0 0 1.5rem;
+  white-space: pre-line;
+}
+
+.confirm-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .app-nav {
   position: sticky;
   top: 0;
@@ -40,8 +113,32 @@ $error:         #EF4444;
     font-size: 1.05rem;
     font-weight: 700;
     color: $primary;
-    letter-spacing: -.3px;
+    letter-spacing: -0.3px;
     text-decoration: none;
+  }
+
+  // Small category-scope switcher next to the logo
+  .nav-category-switcher {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: $text;
+    background: $bg;
+    border: 1.5px solid $border;
+    border-radius: 50px;
+    padding: 0.3rem 1.6rem 0.3rem 0.75rem;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3e%3cpath fill='%2364748b' d='M0 0l5 6 5-6z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 9px 6px;
+    transition: border-color 0.15s;
+
+    &:hover,
+    &:focus {
+      border-color: $primary;
+      outline: none;
+    }
   }
 
   // Hamburger — only shown on small screens (see media query below).
@@ -53,19 +150,23 @@ $error:         #EF4444;
   }
 
   // Right side wrapper — needed for dropdown positioning
-  .nav-right { position: relative; }
+  .nav-right {
+    position: relative;
+  }
 
   // Avatar trigger button
   .nav-avatar-btn {
     display: flex;
     align-items: center;
-    gap: .55rem;
+    gap: 0.55rem;
     background: none;
     border: 1.5px solid $border;
     border-radius: 50px;
-    padding: .28rem .75rem .28rem .38rem;
+    padding: 0.28rem 0.75rem 0.28rem 0.38rem;
     cursor: pointer;
-    transition: border-color .15s, background .15s;
+    transition:
+      border-color 0.15s,
+      background 0.15s;
 
     &:hover {
       border-color: $primary;
@@ -78,7 +179,7 @@ $error:         #EF4444;
       border-radius: 50%;
       background: $primary;
       color: $white;
-      font-size: .82rem;
+      font-size: 0.82rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -87,7 +188,7 @@ $error:         #EF4444;
     }
 
     .avatar-name {
-      font-size: .85rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: $text;
       max-width: 130px;
@@ -97,12 +198,14 @@ $error:         #EF4444;
     }
 
     .avatar-chevron {
-      font-size: .62rem;
+      font-size: 0.62rem;
       color: $text-muted;
-      transition: transform .2s;
-      margin-left: .15rem;
+      transition: transform 0.2s;
+      margin-left: 0.15rem;
 
-      &.open { transform: rotate(180deg); }
+      &.open {
+        transform: rotate(180deg);
+      }
     }
   }
 
@@ -115,60 +218,68 @@ $error:         #EF4444;
     background: $white;
     border: 1px solid $border;
     border-radius: 14px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, .1);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
     overflow: hidden;
     z-index: 200;
-    animation: ddIn .14s ease;
+    animation: ddIn 0.14s ease;
 
     @keyframes ddIn {
-      from { opacity: 0; transform: translateY(-8px); }
-      to   { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     // User info header
     .dd-user {
-      padding: .9rem 1rem;
+      padding: 0.9rem 1rem;
       background: $bg;
       border-bottom: 1px solid $border;
 
       .dd-user-name {
-        font-size: .9rem;
+        font-size: 0.9rem;
         font-weight: 700;
         color: $text;
-        margin-bottom: .12rem;
+        margin-bottom: 0.12rem;
       }
 
       .dd-user-role {
-        font-size: .72rem;
+        font-size: 0.72rem;
         font-weight: 600;
-        letter-spacing: .04em;
+        letter-spacing: 0.04em;
         color: $primary;
         text-transform: capitalize;
         background: $primary-light;
         display: inline-block;
-        padding: .1rem .5rem;
+        padding: 0.1rem 0.5rem;
         border-radius: 20px;
       }
     }
 
     // Menu list
-    .dd-menu { padding: .35rem 0; }
+    .dd-menu {
+      padding: 0.35rem 0;
+    }
 
     .dd-item {
       display: flex;
       align-items: center;
-      gap: .7rem;
+      gap: 0.7rem;
       width: 100%;
-      padding: .62rem 1rem;
+      padding: 0.62rem 1rem;
       background: none;
       border: none;
       text-decoration: none;
-      font-size: .875rem;
+      font-size: 0.875rem;
       font-weight: 500;
       color: $text;
       cursor: pointer;
       text-align: left;
-      transition: background .12s;
+      transition: background 0.12s;
 
       .dd-icon {
         font-size: 1rem;
@@ -177,18 +288,22 @@ $error:         #EF4444;
         flex-shrink: 0;
       }
 
-      &:hover { background: $bg; }
+      &:hover {
+        background: $bg;
+      }
 
       &.danger {
         color: $error;
-        &:hover { background: #FEF2F2; }
+        &:hover {
+          background: #fef2f2;
+        }
       }
     }
 
     .dd-divider {
       height: 1px;
       background: $border;
-      margin: .35rem 0;
+      margin: 0.35rem 0;
     }
   }
 }
@@ -212,12 +327,12 @@ $error:         #EF4444;
     font-size: 1.6rem;
     font-weight: 800;
     color: $text;
-    letter-spacing: -.4px;
-    margin-bottom: .3rem;
+    letter-spacing: -0.4px;
+    margin-bottom: 0.3rem;
   }
 
   .section-sub {
-    font-size: .92rem;
+    font-size: 0.92rem;
     color: $text-muted;
     margin-bottom: 2rem;
   }
@@ -225,28 +340,32 @@ $error:         #EF4444;
   .subject-btn-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: .9rem;
+    gap: 0.9rem;
 
-    @media (min-width: 576px) { grid-template-columns: repeat(3, 1fr); }
-    @media (min-width: 992px) { grid-template-columns: repeat(4, 1fr); }
+    @media (min-width: 576px) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media (min-width: 992px) {
+      grid-template-columns: repeat(4, 1fr);
+    }
   }
 
   .subject-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: .65rem;
+    gap: 0.65rem;
     padding: 1.6rem 1rem;
     background: $white;
     border: 1.5px solid $border;
     border-radius: 16px;
     cursor: pointer;
     color: $text;
-    font-size: .9rem;
+    font-size: 0.9rem;
     font-weight: 700;
     text-align: center;
-    transition: all .18s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+    transition: all 0.18s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 
     .btn-icon {
       font-size: 2.2rem;
@@ -258,20 +377,22 @@ $error:         #EF4444;
       background: $primary-light;
       color: $primary;
       transform: translateY(-3px);
-      box-shadow: 0 8px 22px rgba($primary, .14);
+      box-shadow: 0 8px 22px rgba($primary, 0.14);
     }
 
-    &:active { transform: translateY(0); }
+    &:active {
+      transform: translateY(0);
+    }
 
     &.selected {
       border-color: $primary;
       background: $primary-light;
       color: $primary;
-      box-shadow: 0 8px 22px rgba($primary, .14);
+      box-shadow: 0 8px 22px rgba($primary, 0.14);
     }
 
     &:disabled {
-      opacity: .55;
+      opacity: 0.55;
       cursor: not-allowed;
       transform: none;
     }
@@ -282,17 +403,19 @@ $error:         #EF4444;
     align-items: center;
     justify-content: center;
     margin: 2rem auto 0;
-    padding: .8rem 2.2rem;
+    padding: 0.8rem 2.2rem;
     background: $primary;
     color: $white;
     border: none;
     border-radius: 12px;
-    font-size: .9rem;
+    font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background .15s;
+    transition: background 0.15s;
 
-    &:hover:not(:disabled) { background: $primary-dark; }
+    &:hover:not(:disabled) {
+      background: $primary-dark;
+    }
 
     &:disabled {
       background: $border;
@@ -313,22 +436,24 @@ $error:         #EF4444;
     display: inline-block;
     width: 14px;
     height: 14px;
-    border: 2px solid rgba(255, 255, 255, .4);
+    border: 2px solid rgba(255, 255, 255, 0.4);
     border-top-color: $white;
     border-radius: 50%;
-    margin-right: .55rem;
-    animation: subject-spin .7s linear infinite;
+    margin-right: 0.55rem;
+    animation: subject-spin 0.7s linear infinite;
   }
 
   @keyframes subject-spin {
-    to { transform: rotate(360deg); }
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   .subject-empty {
     grid-column: 1 / -1;
     text-align: center;
-    color: #94A3B8;
-    font-size: .9rem;
+    color: #94a3b8;
+    font-size: 0.9rem;
     padding: 3rem 0;
   }
 }
@@ -349,7 +474,7 @@ $error:         #EF4444;
   width: 250px;
   flex-shrink: 0;
   overflow-y: auto;
-  transition: transform .2s ease;
+  transition: transform 0.2s ease;
 }
 
 // nav links inside the sidebar — Bootstrap gives us .nav / .nav-link,
@@ -357,13 +482,15 @@ $error:         #EF4444;
 .admin-nav-link {
   display: flex;
   align-items: center;
-  gap: .6rem;
+  gap: 0.6rem;
   color: $text;
   font-weight: 600;
   border-radius: 8px;
-  padding: .6rem .75rem;
+  padding: 0.6rem 0.75rem;
 
-  &:hover { background: $bg; }
+  &:hover {
+    background: $bg;
+  }
 
   &.active {
     background: $primary-light;
@@ -377,13 +504,169 @@ $error:         #EF4444;
   padding: 2rem 1.75rem;
 }
 
+// ============================================================
+// CLASS & SUBJECT ASSIGNMENT
+// ============================================================
+.assignment-grid {
+  .MuiDataGrid-cell {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+    align-items: flex-start;
+  }
+}
+
+.assignment-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+}
+
+.assignment-cell-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.assignment-none {
+  color: $text-muted;
+  font-size: 0.82rem;
+  font-style: italic;
+}
+
+.assignment-category-line {
+  color: $text-muted;
+  font-size: 0.85rem;
+
+  strong {
+    color: $text;
+  }
+}
+
+.assignment-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.assignment-row-card {
+  padding: 0.85rem;
+  background: $bg;
+  border: 1px solid $border;
+  border-radius: 10px;
+}
+
+.assignment-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.assignment-row-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.assignment-row-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: $text-muted;
+  font-size: 1.2rem;
+  line-height: 1;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    background: $white;
+    color: $error;
+  }
+}
+
+.app-toast {
+  position: fixed;
+  top: 78px;
+  right: 1.5rem;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 280px;
+  max-width: min(420px, calc(100vw - 2rem));
+  padding: 0.8rem 0.9rem;
+  color: $text;
+  background: $white;
+  border: 1px solid $border;
+  border-left: 4px solid $primary;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.15);
+  animation: toast-in 0.2s ease-out;
+}
+
+.app-toast-success {
+  border-left-color: #16a34a;
+}
+
+.app-toast-error {
+  border-left-color: $error;
+}
+
+.app-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex-shrink: 0;
+  color: $white;
+  background: #16a34a;
+  border-radius: 50%;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.app-toast-error .app-toast-icon {
+  background: $error;
+}
+
+.app-toast-close {
+  margin-left: auto;
+  padding: 0 0.2rem;
+  color: $text-muted;
+  background: transparent;
+  border: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .page-title {
   font-size: 1.3rem;
   font-weight: 700;
   color: $text;
   display: inline-block;
   margin-bottom: 1.5rem;
-  padding-bottom: .6rem;
+  padding-bottom: 0.6rem;
   border-bottom: 3px solid $primary;
 }
 
@@ -395,7 +678,9 @@ $error:         #EF4444;
 
 // ── Below tablet width, the sidebar becomes an off-canvas drawer ──
 @media (max-width: 900px) {
-  .app-nav .admin-toggler { display: block; }
+  .app-nav .admin-toggler {
+    display: block;
+  }
 
   .admin-sidebar {
     position: fixed;
@@ -406,12 +691,19 @@ $error:         #EF4444;
     max-width: 80vw;
     transform: translateX(-100%);
 
-    &.open { transform: translateX(0); }
+    &.open {
+      transform: translateX(0);
+    }
   }
 
-  .sidebar-backdrop { display: block; z-index: 200; }
+  .sidebar-backdrop {
+    display: block;
+    z-index: 200;
+  }
 
-  .admin-content { padding: 1.5rem 1rem; }
+  .admin-content {
+    padding: 1.5rem 1rem;
+  }
 }
 
 // ============================================================
@@ -420,25 +712,27 @@ $error:         #EF4444;
 .app-footer {
   border-top: 1px solid $border;
   background: $white;
-  padding: .9rem 1.75rem;
+  padding: 0.9rem 1.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: .4rem 1.25rem;
+  gap: 0.4rem 1.25rem;
 
   a {
-    font-size: .77rem;
+    font-size: 0.77rem;
     color: $text-muted;
     text-decoration: none;
     font-weight: 500;
-    transition: color .12s;
+    transition: color 0.12s;
 
-    &:hover { color: $primary; }
+    &:hover {
+      color: $primary;
+    }
   }
 
   .footer-sep {
-    font-size: .5rem;
+    font-size: 0.5rem;
     color: $border;
     line-height: 1;
   }
@@ -446,8 +740,8 @@ $error:         #EF4444;
   .footer-copy {
     width: 100%;
     text-align: center;
-    font-size: .73rem;
-    color: #CBD5E1;
-    margin-top: .2rem;
+    font-size: 0.73rem;
+    color: #cbd5e1;
+    margin-top: 0.2rem;
   }
 }

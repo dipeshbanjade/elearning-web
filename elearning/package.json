@@ -22,7 +22,8 @@
     "react-dom": "^19.2.6",
     "react-quill-new": "^3.8.3",
     "react-router-dom": "^7.17.0",
-    "react-select": "^5.10.2"
+    "react-select": "^5.10.2",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

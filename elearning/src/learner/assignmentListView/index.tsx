@@ -15,8 +15,8 @@ export default function AssignmentListView({ assignments, onSelect }: Props) {
       ) : (
         <ul className="list-view-items">
           {assignments.map((a) => (
-            <li key={a._id}>
-              <button className="list-view-item" onClick={() => onSelect(a._id)}>
+            <li key={a.id}>
+              <button className="list-view-item" onClick={() => onSelect(a.id)}>
                 <div className="assignment-item-top">
                   <span className="assignment-title">{a.title}</span>
                 </div>

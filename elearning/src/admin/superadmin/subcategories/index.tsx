@@ -1,27 +1,27 @@
 import { useState, useEffect, useCallback } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { checkValidation } from "../validation";
+import { getErrorMessage } from "../../../helper/helper";
 import superAdminRoute from "../superAdminRoute";
 import Loading from "../../../helper/Loading";
+import RightPanel from "../../../component/rightPanel";
 import SubCategoriesList from "./list";
-
-interface Category {
-  _id: string;
-  name: string;
-}
+import { useToast } from "../../../component/Toast";
+import { useCategoryScope } from "../../../component/CategoryScope";
 
 interface SubCategory {
-  _id: string;
+  id: number;
   name: string;
   description: string;
-  categoryId: string;
+  categoryId: number;
   isActive?: boolean;
 }
 
 export default function Subcategories() {
+  const { showToast } = useToast();
+  const { categories, categoryId: categoryFilter } = useCategoryScope();
   const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [categoryId, setCategoryId] = useState("");
   const [subCategoryName, setSubCategoryName] = useState("");
   const [description, setDescription] = useState("");
@@ -46,16 +46,9 @@ export default function Subcategories() {
     return () => clearTimeout(handle);
   }, [searchInput]);
 
-  const fetchCategories = useCallback(async () => {
-    try {
-      const res = await superAdminRoute.getAllCategories(1, 1000);
-      if (res) {
-        setCategories(res?.data ?? []);
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  }, []);
+  useEffect(() => {
+    setPage(1);
+  }, [categoryFilter]);
 
   const fetchSubCategories = useCallback(async () => {
     try {
@@ -64,6 +57,7 @@ export default function Subcategories() {
         page,
         limit,
         search,
+        categoryFilter,
       );
       if (res) {
         const pagination = res?.pagination ?? {};
@@ -76,19 +70,7 @@ export default function Subcategories() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, search]);
-
-  useEffect(() => {
-    let ignore = false;
-    (async () => {
-      if (!ignore) {
-        await fetchCategories();
-      }
-    })();
-    return () => {
-      ignore = true;
-    };
-  }, [fetchCategories]);
+  }, [page, limit, search, categoryFilter]);
 
   useEffect(() => {
     let ignore = false;
@@ -141,15 +123,24 @@ export default function Subcategories() {
         await superAdminRoute.saveSubCategories(payload);
       }
       await fetchSubCategories();
+      showToast(
+        editingId
+          ? "Subcategory updated successfully."
+          : "Subcategory created successfully.",
+      );
     } catch (error) {
       console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not save subcategory."),
+        "error",
+      );
     }
     resetForm();
   };
 
   const handleEdit = (subCategory: SubCategory) => {
-    setEditingId(subCategory._id);
-    setCategoryId(subCategory.categoryId);
+    setEditingId(subCategory.id);
+    setCategoryId(String(subCategory.categoryId));
     setSubCategoryName(subCategory.name);
     setDescription(subCategory.description ?? "");
     setNameErrorMsg("");
@@ -157,12 +148,17 @@ export default function Subcategories() {
     setShowForm(true);
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: number) => {
     try {
       await superAdminRoute.deleteSubCategory(id);
       await fetchSubCategories();
+      showToast("Subcategory deleted successfully.");
     } catch (error) {
       console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not delete subcategory."),
+        "error",
+      );
     }
   };
 
@@ -183,70 +179,58 @@ export default function Subcategories() {
             </button>
           </div>
 
-          {showForm && (
-            <div className="alert alert-info">
-              <form onSubmit={handleFormSubmit}>
-                <div className="row g-2 align-items-start">
-                  <div className="col-md-3">
-                    <label className="form-label">Category</label>
-                  </div>
-                  <div className="col-md-6">
-                    <select
-                      className="form-select"
-                      value={categoryId}
-                      onChange={handleCategorySelect}
-                    >
-                      <option value="">Select category</option>
-                      {categories.map((c) => (
-                        <option key={c._id} value={c._id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                    {categoryErrorMsg && (
-                      <div className="text-danger mt-1">{categoryErrorMsg}</div>
-                    )}
-                  </div>
-                </div>
-                <div className="row g-2 align-items-start mt-2">
-                  <div className="col-md-3">
-                    <label className="form-label">Subcategory Name</label>
-                  </div>
-                  <div className="col-md-6">
-                    <input
-                      type="text"
-                      name="name"
-                      value={subCategoryName}
-                      onChange={handleNameChange}
-                      className="form-control"
-                    />
-                    {nameErrorMsg && (
-                      <div className="text-danger mt-1">{nameErrorMsg}</div>
-                    )}
-                  </div>
-                </div>
-                <div className="row g-2 align-items-start mt-2">
-                  <div className="col-md-3">
-                    <label className="form-label">Description</label>
-                  </div>
-                  <div className="col-md-6">
-                    <textarea
-                      name="description"
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      className="form-control"
-                      rows={2}
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <button type="submit" className="btn btn-success w-100">
-                      {editingId ? "Update" : "Save"}
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          )}
+          <RightPanel
+            isOpen={showForm}
+            onClose={resetForm}
+            title={editingId ? "Edit subcategory" : "Add subcategory"}
+          >
+            <form onSubmit={handleFormSubmit}>
+              <div className="mb-3">
+                <label className="form-label">Category</label>
+                <select
+                  className="form-select"
+                  value={categoryId}
+                  onChange={handleCategorySelect}
+                >
+                  <option value="">Select category</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                {categoryErrorMsg && (
+                  <div className="text-danger mt-1">{categoryErrorMsg}</div>
+                )}
+              </div>
+              <div className="mb-3">
+                <label className="form-label">Subcategory Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={subCategoryName}
+                  onChange={handleNameChange}
+                  className="form-control"
+                />
+                {nameErrorMsg && (
+                  <div className="text-danger mt-1">{nameErrorMsg}</div>
+                )}
+              </div>
+              <div className="mb-3">
+                <label className="form-label">Description</label>
+                <textarea
+                  name="description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="form-control"
+                  rows={2}
+                />
+              </div>
+              <button type="submit" className="btn btn-success w-100">
+                {editingId ? "Update" : "Save"}
+              </button>
+            </form>
+          </RightPanel>
 
           <div className="d-flex align-items-center justify-content-between mb-3">
             <div style={{ maxWidth: 300, flex: 1 }}>

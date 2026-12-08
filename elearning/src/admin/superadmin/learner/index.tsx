@@ -1,32 +1,48 @@
 import { useState, useEffect, useCallback } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import Select from "react-select";
 import { checkValidation } from "../validation";
-import { checkEmail, checkPassword } from "../../../helper/helper";
+import {
+  checkEmail,
+  checkPassword,
+  getErrorMessage,
+} from "../../../helper/helper";
+import { loginAsUser } from "../../../helper/impersonation";
 import superAdminApi from "../../../api/superAdminApi";
 import superAdminRoute from "../superAdminRoute";
 import Loading from "../../../helper/Loading";
 import RightPanel from "../../../component/rightPanel";
 import LearnerList from "./lists";
+import UserProfileView from "../../../component/UserProfileView";
 import type { UserRecord } from "../../../propsInterface/Interface";
+import { useToast } from "../../../component/Toast";
+import { useConfirm } from "../../../component/Confirm";
+import { useCategoryScope } from "../../../component/CategoryScope";
 
 const USER_ROLE = "user";
 
 interface Category {
-  _id: string;
+  id: number;
   name: string;
 }
 
 interface SubCategory {
-  _id: string;
+  id: number;
   name: string;
-  categoryId: string;
+  categoryId: number;
 }
 
 interface SubSubCategory {
-  _id: string;
+  id: number;
   name: string;
-  categoryId: string;
-  subCategoryId: string;
+  categoryId: number;
+  subCategoryId: number;
+}
+
+interface Option {
+  value: string;
+  label: string;
 }
 
 const emptyCreateForm = {
@@ -35,7 +51,7 @@ const emptyCreateForm = {
   password: "",
   catId: "",
   subcatId: "",
-  subsubCatId: "",
+  subsubCatIds: [] as string[],
 };
 
 const emptyEditForm = {
@@ -43,7 +59,7 @@ const emptyEditForm = {
   phoneNo: "",
   catId: "",
   subcatId: "",
-  subsubCatId: "",
+  subsubCatIds: [] as string[],
 };
 
 const emptyErrors = {
@@ -55,6 +71,10 @@ const emptyErrors = {
 };
 
 export default function ManageLearner() {
+  const { showToast } = useToast();
+  const confirm = useConfirm();
+  const navigate = useNavigate();
+  const { categoryId: categoryFilter } = useCategoryScope();
   const [learners, setLearners] = useState<UserRecord[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
@@ -63,13 +83,24 @@ export default function ManageLearner() {
   );
 
   const [editingUser, setEditingUser] = useState<UserRecord | null>(null);
+  const [viewingUser, setViewingUser] = useState<UserRecord | null>(null);
   const [createForm, setCreateForm] = useState(emptyCreateForm);
   const [editForm, setEditForm] = useState(emptyEditForm);
   const [errors, setErrors] = useState(emptyErrors);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [passwordLearner, setPasswordLearner] = useState<UserRecord | null>(
+    null,
+  );
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [bulkApproving, setBulkApproving] = useState(false);
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+  const [selectedGradeId, setSelectedGradeId] = useState("");
 
   const [page, setPage] = useState<number>(1);
   const limit = 20;
@@ -107,6 +138,8 @@ export default function ManageLearner() {
         page,
         limit,
         search,
+        subCatId: selectedGradeId || undefined,
+        catId: categoryFilter || undefined,
       });
       if (res) {
         const pagination = res?.pagination ?? {};
@@ -119,7 +152,7 @@ export default function ManageLearner() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, search]);
+  }, [page, limit, search, selectedGradeId, categoryFilter]);
 
   useEffect(() => {
     let ignore = false;
@@ -130,6 +163,11 @@ export default function ManageLearner() {
       ignore = true;
     };
   }, [fetchCategoryOptions]);
+
+  useEffect(() => {
+    setSelectedGradeId("");
+    setPage(1);
+  }, [categoryFilter]);
 
   useEffect(() => {
     let ignore = false;
@@ -162,9 +200,9 @@ export default function ManageLearner() {
     const { name, value } = e.target;
     setCreateForm((prev) => {
       if (name === "catId")
-        return { ...prev, catId: value, subcatId: "", subsubCatId: "" };
+        return { ...prev, catId: value, subcatId: "", subsubCatIds: [] };
       if (name === "subcatId")
-        return { ...prev, subcatId: value, subsubCatId: "" };
+        return { ...prev, subcatId: value, subsubCatIds: [] };
       return { ...prev, [name]: value };
     });
   };
@@ -175,11 +213,25 @@ export default function ManageLearner() {
     const { name, value } = e.target;
     setEditForm((prev) => {
       if (name === "catId")
-        return { ...prev, catId: value, subcatId: "", subsubCatId: "" };
+        return { ...prev, catId: value, subcatId: "", subsubCatIds: [] };
       if (name === "subcatId")
-        return { ...prev, subcatId: value, subsubCatId: "" };
+        return { ...prev, subcatId: value, subsubCatIds: [] };
       return { ...prev, [name]: value };
     });
+  };
+
+  const handleCreateSubjectsChange = (options: readonly Option[]) => {
+    setCreateForm((prev) => ({
+      ...prev,
+      subsubCatIds: options.map((option) => option.value),
+    }));
+  };
+
+  const handleEditSubjectsChange = (options: readonly Option[]) => {
+    setEditForm((prev) => ({
+      ...prev,
+      subsubCatIds: options.map((option) => option.value),
+    }));
   };
 
   const validateCreate = () => {
@@ -246,12 +298,14 @@ export default function ManageLearner() {
         confirmPassword: createForm.password,
         catId: createForm.catId,
         subcatId: createForm.subcatId,
-        subsubCatId: createForm.subsubCatId || undefined,
+        subsubCatId: createForm.subsubCatIds,
         userRole: USER_ROLE,
       });
       await fetchLearners();
+      showToast("Learner created successfully.");
     } catch (error) {
       console.error(error);
+      showToast(getErrorMessage(error, "Could not create learner."), "error");
     }
     resetForm();
   };
@@ -266,11 +320,13 @@ export default function ManageLearner() {
         phoneNo: editForm.phoneNo,
         catId: editForm.catId,
         subcatId: editForm.subcatId,
-        subsubCatId: editForm.subsubCatId || undefined,
+        subsubCatId: editForm.subsubCatIds,
       });
       await fetchLearners();
+      showToast("Learner updated successfully.");
     } catch (error) {
       console.error(error);
+      showToast(getErrorMessage(error, "Could not update learner."), "error");
     }
     resetForm();
   };
@@ -282,7 +338,7 @@ export default function ManageLearner() {
       phoneNo: learner.phoneNo,
       catId: learner.Category?.[0]?._id ?? "",
       subcatId: learner.SubCategory?.[0]?._id ?? "",
-      subsubCatId: learner.SubSubCategory?.[0]?._id ?? "",
+      subsubCatIds: learner.SubSubCategory?.map((s) => s._id) ?? [],
     });
     setErrors(emptyErrors);
     setPanelOpen(true);
@@ -292,22 +348,160 @@ export default function ManageLearner() {
     try {
       await superAdminApi.deleteUser(id);
       await fetchLearners();
+      showToast("Learner deleted successfully.");
     } catch (error) {
       console.error(error);
+      showToast(getErrorMessage(error, "Could not delete learner."), "error");
     }
   };
 
+  const handleChangePassword = async (id: string) => {
+    const learner = learners.find((item) => item._id === id);
+    if (!learner) return;
+    setPasswordLearner(learner);
+    setNewPassword("");
+    setConfirmPassword("");
+    setPasswordError("");
+  };
+
+  const closePasswordModal = () => {
+    if (passwordSaving) return;
+    setPasswordLearner(null);
+    setPasswordError("");
+  };
+
+  const handlePasswordSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!passwordLearner) return;
+    if (newPassword.length < 6) {
+      setPasswordError("Password must be at least 6 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("Passwords do not match.");
+      return;
+    }
+
+    try {
+      setPasswordSaving(true);
+      await superAdminApi.changeLearnerPassword(
+        passwordLearner._id,
+        newPassword,
+      );
+      setPasswordSaving(false);
+      closePasswordModal();
+      showToast("Learner password changed successfully.");
+    } catch (error) {
+      console.error(error);
+      const message = getErrorMessage(
+        error,
+        "Could not change the learner password.",
+      );
+      setPasswordError(message);
+      showToast(message, "error");
+    } finally {
+      setPasswordSaving(false);
+    }
+  };
+
+  const handleDeactivate = async (id: string) => {
+    const ok = await confirm("Deactivate this learner?", { variant: "danger" });
+    if (!ok) return;
+    try {
+      await superAdminApi.deactivateLearner(id);
+      await fetchLearners();
+      showToast("Learner deactivated successfully.");
+    } catch (error) {
+      console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not deactivate learner."),
+        "error",
+      );
+    }
+  };
+
+  const handleApprove = async (id: string, isApproved: boolean) => {
+    try {
+      setApprovingId(id);
+      const res = await superAdminApi.approveUser(id, isApproved);
+      if (res?.success === false) {
+        showToast(
+          res?.message ??
+            `Could not ${isApproved ? "approve" : "unapprove"} learner.`,
+          "error",
+        );
+        return;
+      }
+      await fetchLearners();
+      showToast(
+        `Learner ${isApproved ? "approved" : "unapproved"} successfully.`,
+      );
+    } catch (error) {
+      console.error(error);
+      showToast(
+        getErrorMessage(
+          error,
+          `Could not ${isApproved ? "approve" : "unapprove"} learner.`,
+        ),
+        "error",
+      );
+    } finally {
+      setApprovingId(null);
+    }
+  };
+
+  const handleBulkApprove = async (ids: string[], isApproved: boolean) => {
+    try {
+      setBulkApproving(true);
+      const res = await superAdminApi.bulkApproveUsers(ids, isApproved);
+      if (res?.success === false) {
+        showToast(res?.message ?? "Could not update learners.", "error");
+        return;
+      }
+      await fetchLearners();
+      showToast(res?.message ?? "Learners updated successfully.");
+    } catch (error) {
+      console.error(error);
+      showToast(getErrorMessage(error, "Could not update learners."), "error");
+    } finally {
+      setBulkApproving(false);
+    }
+  };
+
+  const handleLoginAs = async (learner: UserRecord) => {
+    const ok = await confirm(
+      `You'll be switched into ${learner.fullname}'s account. Use "Return to Superadmin" in the banner to come back.`,
+      { title: "Log in as this learner?", confirmLabel: "Log in as" },
+    );
+    if (!ok) return;
+    await loginAsUser(learner._id, "/dashboard", navigate, showToast);
+  };
+
   const createSubCategories = subCategories.filter(
-    (sc) => sc.categoryId === createForm.catId,
+    (sc) => String(sc.categoryId) === createForm.catId,
   );
   const editSubCategories = subCategories.filter(
-    (sc) => sc.categoryId === editForm.catId,
+    (sc) => String(sc.categoryId) === editForm.catId,
   );
   const createSubSubCategories = subSubCategories.filter(
-    (ssc) => ssc.subCategoryId === createForm.subcatId,
+    (ssc) => String(ssc.subCategoryId) === createForm.subcatId,
   );
   const editSubSubCategories = subSubCategories.filter(
-    (ssc) => ssc.subCategoryId === editForm.subcatId,
+    (ssc) => String(ssc.subCategoryId) === editForm.subcatId,
+  );
+
+  const createSubjectOptions: Option[] = createSubSubCategories.map(
+    (ssc) => ({ value: String(ssc.id), label: ssc.name }),
+  );
+  const editSubjectOptions: Option[] = editSubSubCategories.map((ssc) => ({
+    value: String(ssc.id),
+    label: ssc.name,
+  }));
+  const selectedCreateSubjects = createSubjectOptions.filter((option) =>
+    createForm.subsubCatIds.includes(option.value),
+  );
+  const selectedEditSubjects = editSubjectOptions.filter((option) =>
+    editForm.subsubCatIds.includes(option.value),
   );
 
   return (
@@ -337,6 +531,29 @@ export default function ManageLearner() {
                 onChange={(e) => setSearchInput(e.target.value)}
               />
             </div>
+            <div style={{ maxWidth: 240, flex: 1 }} className="ms-3">
+              <select
+                className="form-select"
+                value={selectedGradeId}
+                onChange={(event) => {
+                  setSelectedGradeId(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All grades</option>
+                {subCategories
+                  .filter(
+                    (subcategory) =>
+                      !categoryFilter ||
+                      String(subcategory.categoryId) === categoryFilter,
+                  )
+                  .map((subcategory) => (
+                    <option key={subcategory.id} value={subcategory.id}>
+                      {subcategory.name}
+                    </option>
+                  ))}
+              </select>
+            </div>
             <span className="text-muted ms-3">Total: {totalCount}</span>
           </div>
 
@@ -350,6 +567,14 @@ export default function ManageLearner() {
                 onPageChange={setPage}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onChangePassword={handleChangePassword}
+                onDeactivate={handleDeactivate}
+                onView={setViewingUser}
+                onLoginAs={handleLoginAs}
+                onApprove={handleApprove}
+                approvingId={approvingId}
+                onBulkApprove={handleBulkApprove}
+                bulkApproving={bulkApproving}
               />
             ) : (
               <h1>No Learner Data found</h1>
@@ -410,7 +635,7 @@ export default function ManageLearner() {
               >
                 <option value="">Select category</option>
                 {categories.map((c) => (
-                  <option key={c._id} value={c._id}>
+                  <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
@@ -431,7 +656,7 @@ export default function ManageLearner() {
               >
                 <option value="">Select subcategory</option>
                 {editSubCategories.map((sc) => (
-                  <option key={sc._id} value={sc._id}>
+                  <option key={sc.id} value={sc.id}>
                     {sc.name}
                   </option>
                 ))}
@@ -442,21 +667,18 @@ export default function ManageLearner() {
             </div>
 
             <div className="mb-3">
-              <label className="form-label">Subsubcategory (optional)</label>
-              <select
-                name="subsubCatId"
-                value={editForm.subsubCatId}
-                onChange={handleEditChange}
-                className="form-select"
-                disabled={!editForm.subcatId}
-              >
-                <option value="">Select subsubcategory</option>
-                {editSubSubCategories.map((ssc) => (
-                  <option key={ssc._id} value={ssc._id}>
-                    {ssc.name}
-                  </option>
-                ))}
-              </select>
+              <label className="form-label">Subjects (optional)</label>
+              <Select<Option, true>
+                isMulti
+                value={selectedEditSubjects}
+                options={editSubjectOptions}
+                onChange={(options) =>
+                  handleEditSubjectsChange([...options])
+                }
+                isDisabled={!editForm.subcatId}
+                placeholder="Select subjects..."
+                classNamePrefix="react-select"
+              />
             </div>
 
             <button type="submit" className="btn btn-success w-100">
@@ -517,7 +739,7 @@ export default function ManageLearner() {
               >
                 <option value="">Select category</option>
                 {categories.map((c) => (
-                  <option key={c._id} value={c._id}>
+                  <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
@@ -538,7 +760,7 @@ export default function ManageLearner() {
               >
                 <option value="">Select subcategory</option>
                 {createSubCategories.map((sc) => (
-                  <option key={sc._id} value={sc._id}>
+                  <option key={sc.id} value={sc.id}>
                     {sc.name}
                   </option>
                 ))}
@@ -549,21 +771,18 @@ export default function ManageLearner() {
             </div>
 
             <div className="mb-3">
-              <label className="form-label">Subsubcategory (optional)</label>
-              <select
-                name="subsubCatId"
-                value={createForm.subsubCatId}
-                onChange={handleCreateChange}
-                className="form-select"
-                disabled={!createForm.subcatId}
-              >
-                <option value="">Select subsubcategory</option>
-                {createSubSubCategories.map((ssc) => (
-                  <option key={ssc._id} value={ssc._id}>
-                    {ssc.name}
-                  </option>
-                ))}
-              </select>
+              <label className="form-label">Subjects (optional)</label>
+              <Select<Option, true>
+                isMulti
+                value={selectedCreateSubjects}
+                options={createSubjectOptions}
+                onChange={(options) =>
+                  handleCreateSubjectsChange([...options])
+                }
+                isDisabled={!createForm.subcatId}
+                placeholder="Select subjects..."
+                classNamePrefix="react-select"
+              />
             </div>
 
             <button type="submit" className="btn btn-success w-100">
@@ -572,6 +791,116 @@ export default function ManageLearner() {
           </form>
         )}
       </RightPanel>
+
+      <RightPanel
+        isOpen={viewingUser !== null}
+        onClose={() => setViewingUser(null)}
+        title="Learner Profile"
+      >
+        {viewingUser && <UserProfileView user={viewingUser} />}
+      </RightPanel>
+
+      {passwordLearner && (
+        <div
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closePasswordModal();
+          }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1100,
+            display: "grid",
+            placeItems: "center",
+            padding: "1rem",
+            background: "rgba(15, 23, 42, 0.55)",
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="change-learner-password-title"
+            style={{
+              width: "min(100%, 430px)",
+              borderRadius: "12px",
+              background: "#fff",
+              boxShadow: "0 20px 60px rgba(15, 23, 42, 0.28)",
+              padding: "1.5rem",
+            }}
+          >
+            <div className="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h2 id="change-learner-password-title" className="h5 mb-1">
+                  Change learner password
+                </h2>
+                <p className="text-muted mb-0">{passwordLearner.fullname}</p>
+              </div>
+              <button
+                type="button"
+                className="btn-close"
+                aria-label="Close"
+                onClick={closePasswordModal}
+                disabled={passwordSaving}
+              />
+            </div>
+
+            <form onSubmit={handlePasswordSubmit}>
+              <div className="mb-3">
+                <label htmlFor="learner-new-password" className="form-label">
+                  New password
+                </label>
+                <input
+                  id="learner-new-password"
+                  type="password"
+                  className="form-control"
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  autoFocus
+                  minLength={6}
+                  required
+                />
+              </div>
+              <div className="mb-3">
+                <label
+                  htmlFor="learner-confirm-password"
+                  className="form-label"
+                >
+                  Confirm password
+                </label>
+                <input
+                  id="learner-confirm-password"
+                  type="password"
+                  className="form-control"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  minLength={6}
+                  required
+                />
+              </div>
+              {passwordError && (
+                <div className="alert alert-danger py-2">{passwordError}</div>
+              )}
+              <div className="d-flex justify-content-end gap-2">
+                <button
+                  type="button"
+                  className="btn btn-light"
+                  onClick={closePasswordModal}
+                  disabled={passwordSaving}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={passwordSaving}
+                >
+                  {passwordSaving ? "Saving..." : "Change password"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

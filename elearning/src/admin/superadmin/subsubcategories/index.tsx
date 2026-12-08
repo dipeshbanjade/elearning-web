@@ -1,31 +1,45 @@
 import { useState, useEffect, useCallback } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
-import { checkValidation } from "../validation";
 import superAdminRoute from "../superAdminRoute";
+import { getErrorMessage } from "../../../helper/helper";
 import Loading from "../../../helper/Loading";
+import RightPanel from "../../../component/rightPanel";
 import SubSubCategoriesList from "./list";
+import superAdminApi from "../../../api/superAdminApi";
+import { useToast } from "../../../component/Toast";
+import { useCategoryScope } from "../../../component/CategoryScope";
 
 interface SubCategory {
-  _id: string;
+  id: number;
   name: string;
-  categoryId: string;
+  categoryId: number;
 }
 
 interface SubSubCategory {
-  _id: string;
+  id: number;
   name: string;
   description: string;
-  categoryId: string;
-  subCategoryId: string;
+  categoryId: number;
+  subCategoryId: number;
   isActive?: boolean;
+  subjectId?: number;
+  googleMeetEnabled?: boolean;
+}
+
+interface Subject {
+  id: number;
+  subjectName: string;
 }
 
 export default function Subsubcategories() {
+  const { showToast } = useToast();
+  const { categories, categoryId: categoryFilter } = useCategoryScope();
   const [subSubCategories, setSubSubCategories] = useState<SubSubCategory[]>(
     [],
   );
   const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [subCategoryFilter, setSubCategoryFilter] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [subCategoryId, setSubCategoryId] = useState("");
   const [categoryName, setCategoryName] = useState("");
   const [description, setDescription] = useState("");
@@ -33,11 +47,19 @@ export default function Subsubcategories() {
   const [subCategoryErrorMsg, setSubCategoryErrorMsg] = useState("");
   const [showForm, setShowForm] = useState(false);
 
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [subjectId, setSubjectId] = useState("");
+
   const [page, setPage] = useState<number>(1);
   const limit = 20;
   const [totalPage, setTotalPage] = useState<number>(1);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    setSubCategoryFilter("");
+    setPage(1);
+  }, [categoryFilter]);
 
   const fetchSubCategories = useCallback(async () => {
     try {
@@ -53,7 +75,13 @@ export default function Subsubcategories() {
   const fetchSubSubCategories = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await superAdminRoute.getAllSubSubCategories(page, limit);
+      const res = await superAdminRoute.getAllSubSubCategories(
+        page,
+        limit,
+        undefined,
+        categoryFilter,
+        subCategoryFilter,
+      );
       if (res) {
         const pagination = res?.pagination ?? {};
         setSubSubCategories(res?.data ?? []);
@@ -65,7 +93,7 @@ export default function Subsubcategories() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit]);
+  }, [page, limit, categoryFilter, subCategoryFilter]);
 
   useEffect(() => {
     let ignore = false;
@@ -91,9 +119,33 @@ export default function Subsubcategories() {
     };
   }, [fetchSubSubCategories]);
 
+  const fetchSubjects = useCallback(async () => {
+    try {
+      const res = await superAdminApi.fetchSubject(1, 1000, undefined, true);
+      if (res) {
+        setSubjects(res?.data ?? []);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }, []);
+
+  useEffect(() => {
+    let ignore = false;
+    (async () => {
+      if (!ignore) {
+        await fetchSubjects();
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [fetchSubjects]);
+
   const resetForm = () => {
     setEditingId(null);
     setSubCategoryId("");
+    setSubjectId("");
     setCategoryName("");
     setDescription("");
     setErrorMsg("");
@@ -101,23 +153,33 @@ export default function Subsubcategories() {
     setShowForm(false);
   };
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setCategoryName(value);
-    setErrorMsg(checkValidation(name, value));
-  };
-
   const handleSubCategorySelect = (e: ChangeEvent<HTMLSelectElement>) => {
     setSubCategoryId(e.target.value);
     setSubCategoryErrorMsg(e.target.value ? "" : "Please select a subcategory");
   };
 
+  const handleSubCategoryFilterChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    setSubCategoryFilter(e.target.value);
+    setPage(1);
+  };
+
+  const filteredSubCategoryOptions = categoryFilter
+    ? subCategories.filter((sc) => String(sc.categoryId) === categoryFilter)
+    : subCategories;
+
+  const handleSubjectSelect = (e: ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
+    setSubjectId(value);
+    const subject = subjects.find((s) => String(s.id) === value);
+    setCategoryName(subject?.subjectName ?? "");
+    setErrorMsg(value ? "" : "Please select a subject");
+  };
+
   const handleFormSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const error = checkValidation("name", categoryName);
-    if (error || !subCategoryId) {
-      setErrorMsg(error);
+    if (!subjectId || !subCategoryId) {
+      setErrorMsg(subjectId ? "" : "Please select a subject");
       setSubCategoryErrorMsg(
         subCategoryId ? "" : "Please select a subcategory",
       );
@@ -125,7 +187,7 @@ export default function Subsubcategories() {
     }
 
     const parentSubCategory = subCategories.find(
-      (sc) => sc._id === subCategoryId,
+      (sc) => String(sc.id) === subCategoryId,
     );
     if (!parentSubCategory) {
       setSubCategoryErrorMsg("Selected subcategory could not be found");
@@ -137,7 +199,8 @@ export default function Subsubcategories() {
         name: categoryName,
         description,
         subCategoryId,
-        categoryId: parentSubCategory.categoryId,
+        categoryId: String(parentSubCategory.categoryId),
+        subjectId,
       };
       if (editingId) {
         await superAdminRoute.editSubSubCategory(editingId, payload);
@@ -145,15 +208,29 @@ export default function Subsubcategories() {
         await superAdminRoute.saveSubSubCategories(payload);
       }
       await fetchSubSubCategories();
+      showToast(
+        editingId
+          ? "Subsubcategory updated successfully."
+          : "Subsubcategory created successfully.",
+      );
     } catch (error) {
       console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not save subsubcategory."),
+        "error",
+      );
     }
     resetForm();
   };
 
   const handleEdit = (subSubCategory: SubSubCategory) => {
-    setEditingId(subSubCategory._id);
-    setSubCategoryId(subSubCategory.subCategoryId);
+    setEditingId(subSubCategory.id);
+    setSubCategoryId(String(subSubCategory.subCategoryId));
+    setSubjectId(
+      subSubCategory.subjectId !== undefined
+        ? String(subSubCategory.subjectId)
+        : "",
+    );
     setCategoryName(subSubCategory.name);
     setDescription(subSubCategory.description ?? "");
     setErrorMsg("");
@@ -161,12 +238,37 @@ export default function Subsubcategories() {
     setShowForm(true);
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: number) => {
     try {
       await superAdminRoute.deleteSubSubCategory(id);
       await fetchSubSubCategories();
+      showToast("Subsubcategory deleted successfully.");
     } catch (error) {
       console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not delete subsubcategory."),
+        "error",
+      );
+    }
+  };
+
+  const handleToggleGoogleMeet = async (id: number, enabled: boolean) => {
+    try {
+      await superAdminRoute.editSubSubCategory(id, {
+        googleMeetEnabled: enabled,
+      });
+      await fetchSubSubCategories();
+      showToast(
+        enabled
+          ? "Google Meet enabled for subject."
+          : "Google Meet disabled for subject.",
+      );
+    } catch (error) {
+      console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not update subsubcategory."),
+        "error",
+      );
     }
   };
 
@@ -187,74 +289,77 @@ export default function Subsubcategories() {
             </button>
           </div>
 
-          {showForm && (
-            <div className="alert alert-info">
-              <form onSubmit={handleFormSubmit}>
-                <div className="row g-2 align-items-start">
-                  <div className="col-md-3">
-                    <label className="form-label">Subcategory</label>
-                  </div>
-                  <div className="col-md-6">
-                    <select
-                      className="form-select"
-                      value={subCategoryId}
-                      onChange={handleSubCategorySelect}
-                    >
-                      <option value="">Select subcategory</option>
-                      {subCategories.map((c) => (
-                        <option key={c._id} value={c._id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                    {subCategoryErrorMsg && (
-                      <div className="text-danger mt-1">
-                        {subCategoryErrorMsg}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="row g-2 align-items-start mt-2">
-                  <div className="col-md-3">
-                    <label className="form-label">Subsubcategory Name</label>
-                  </div>
-                  <div className="col-md-6">
-                    <input
-                      type="text"
-                      name="name"
-                      value={categoryName}
-                      onChange={handleChange}
-                      className="form-control"
-                    />
-                    {errorMsg && (
-                      <div className="text-danger mt-1">{errorMsg}</div>
-                    )}
-                  </div>
-                </div>
-                <div className="row g-2 align-items-start mt-2">
-                  <div className="col-md-3">
-                    <label className="form-label">Description</label>
-                  </div>
-                  <div className="col-md-6">
-                    <textarea
-                      name="description"
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      className="form-control"
-                      rows={2}
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <button type="submit" className="btn btn-success w-100">
-                      {editingId ? "Update" : "Save"}
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          )}
+          <RightPanel
+            isOpen={showForm}
+            onClose={resetForm}
+            title={editingId ? "Edit subsubcategory" : "Add subsubcategory"}
+          >
+            <form onSubmit={handleFormSubmit}>
+              <div className="mb-3">
+                <label className="form-label">Subcategory</label>
+                <select
+                  className="form-select"
+                  value={subCategoryId}
+                  onChange={handleSubCategorySelect}
+                >
+                  <option value="">Select subcategory</option>
+                  {subCategories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                {subCategoryErrorMsg && (
+                  <div className="text-danger mt-1">{subCategoryErrorMsg}</div>
+                )}
+              </div>
+              <div className="mb-3">
+                <label className="form-label">Subject</label>
+                <select
+                  className="form-select"
+                  value={subjectId}
+                  onChange={handleSubjectSelect}
+                >
+                  <option value="">Select subject</option>
+                  {subjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.subjectName}
+                    </option>
+                  ))}
+                </select>
+                {errorMsg && <div className="text-danger mt-1">{errorMsg}</div>}
+              </div>
+              <div className="mb-3">
+                <label className="form-label">Description</label>
+                <textarea
+                  name="description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="form-control"
+                  rows={2}
+                />
+              </div>
+              <button type="submit" className="btn btn-success w-100">
+                {editingId ? "Update" : "Save"}
+              </button>
+            </form>
+          </RightPanel>
 
-          <div className="d-flex align-items-center justify-content-end mb-3">
+          <div className="d-flex align-items-center justify-content-between mb-3">
+            <div style={{ maxWidth: 220 }}>
+              <select
+                className="form-select"
+                value={subCategoryFilter}
+                onChange={handleSubCategoryFilterChange}
+              >
+                <option value="">All subcategories</option>
+                {filteredSubCategoryOptions.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
             <span className="text-muted">Total: {totalCount}</span>
           </div>
 
@@ -262,6 +367,7 @@ export default function Subsubcategories() {
             {subSubCategories.length > 0 ? (
               <SubSubCategoriesList
                 data={subSubCategories}
+                categories={categories}
                 subCategories={subCategories}
                 currentPage={page}
                 pageSize={limit}
@@ -269,6 +375,7 @@ export default function Subsubcategories() {
                 onPageChange={setPage}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onToggleGoogleMeet={handleToggleGoogleMeet}
               />
             ) : (
               <h1>No Subsubcategories Data found</h1>

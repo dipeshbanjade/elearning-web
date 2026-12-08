@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
+import { getErrorMessage } from "../../../helper/helper";
 import teacherRoute, { type ChapterDetail, type ChapterVideo } from "../teacherRoute";
 import RightPanel from "../../../component/rightPanel";
+import { useToast } from "../../../component/Toast";
 
 const emptyVideoForm = { title: "", url: "", order: "" };
 
@@ -14,6 +16,7 @@ export default function VideoContent({
   videos: ChapterVideo[];
   onUpdate: (chapter: ChapterDetail) => void;
 }) {
+  const { showToast } = useToast();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyVideoForm);
   const [urlError, setUrlError] = useState("");
@@ -37,11 +40,11 @@ export default function VideoContent({
   const handleEdit = (video: ChapterVideo) => {
     setForm({
       title: video.title ?? "",
-      url: video.videoLink?.url ?? "",
+      url: video.videoLinkUrl ?? "",
       order: video.order != null ? String(video.order) : "",
     });
     setUrlError("");
-    setEditingId(video._id);
+    setEditingId(video.id);
     setShowForm(true);
   };
 
@@ -64,9 +67,15 @@ export default function VideoContent({
         ? await teacherRoute.updateChapterVideo(chapterId, editingId, payload)
         : await teacherRoute.addChapterVideo(chapterId, payload);
       onUpdate(res.data);
+      showToast(
+        editingId
+          ? "Video updated successfully."
+          : "Video added successfully.",
+      );
       resetForm();
     } catch (error) {
       console.error(error);
+      showToast(getErrorMessage(error, "Could not save video."), "error");
     } finally {
       setSaving(false);
     }
@@ -150,13 +159,13 @@ export default function VideoContent({
         </thead>
         <tbody>
           {videos.map((video, index) => (
-            <tr key={video._id}>
+            <tr key={video.id}>
               <td>{index + 1}</td>
               <td>{video.title}</td>
               <td>
-                {video.videoLink?.url && (
-                  <a href={video.videoLink.url} target="_blank" rel="noreferrer">
-                    {video.videoLink.url}
+                {video.videoLinkUrl && (
+                  <a href={video.videoLinkUrl} target="_blank" rel="noreferrer">
+                    {video.videoLinkUrl}
                   </a>
                 )}
               </td>

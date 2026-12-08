@@ -19,10 +19,10 @@ export default function ChapterSidebar({
       <div className="chapter-list">
         {chapters.map((chapter) => (
           <ChapterItem
-            key={chapter._id}
+            key={chapter.id}
             chapter={chapter}
-            isActive={chapter._id === activeChapterId}
-            onSelect={() => onSelectChapter(chapter._id)}
+            isActive={chapter.id === activeChapterId}
+            onSelect={() => onSelectChapter(chapter.id)}
           />
         ))}
 

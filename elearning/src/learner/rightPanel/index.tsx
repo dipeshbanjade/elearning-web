@@ -1,9 +1,10 @@
 import type { ProgressStat } from "../../data/mockDashboard";
-import { mockNotices } from "../../data/mockDashboard";
-import type { SidebarAssignment } from "../types";
+import type { Notice } from "../../data/mockDashboard";
+import type { LiveClassItem, SidebarAssignment } from "../types";
 import ProgressPanel from "../progressPanel";
 import AssignmentPanel from "../assignmentPanel";
 import NoticePanel from "../noticePanel";
+import LiveClassPanel from "../liveClassPanel";
 
 interface Props {
   subjectId: string;
@@ -14,10 +15,11 @@ interface Props {
   onOpenAllAssignments: () => void;
   onOpenNotice: (noticeId: string) => void;
   onOpenAllNotices: () => void;
+  notices: Notice[];
+  liveClasses: LiveClassItem[];
 }
 
 export default function RightPanel({
-  subjectId,
   progress,
   assignments,
   onOpenProgress,
@@ -25,18 +27,23 @@ export default function RightPanel({
   onOpenAllAssignments,
   onOpenNotice,
   onOpenAllNotices,
+  notices,
+  liveClasses,
 }: Props) {
-  const notices = mockNotices.filter((n) => n.subjectId === subjectId);
-
   return (
     <aside className="right-panel">
+      <LiveClassPanel liveClasses={liveClasses} />
       <ProgressPanel stats={progress} onOpen={onOpenProgress} />
       <AssignmentPanel
         assignments={assignments}
         onSelect={onOpenAssignment}
         onViewAll={onOpenAllAssignments}
       />
-      <NoticePanel notices={notices} onSelect={onOpenNotice} onViewAll={onOpenAllNotices} />
+      <NoticePanel
+        notices={notices}
+        onSelect={onOpenNotice}
+        onViewAll={onOpenAllNotices}
+      />
     </aside>
   );
 }

@@ -17,6 +17,14 @@ export default function NoticeDetail({ notice }: Props) {
       </div>
 
       <p className="detail-view-body">{notice.message}</p>
+      {notice.image && (
+        <img src={notice.image} alt="" className="img-fluid rounded mb-3" />
+      )}
+      {notice.video && (
+        <a href={notice.video} target="_blank" rel="noreferrer">
+          Watch attached video
+        </a>
+      )}
     </div>
   );
 }

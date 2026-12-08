@@ -19,6 +19,9 @@ export default function NoticeListView({ notices, onSelect }: Props) {
               <button className="list-view-item" onClick={() => onSelect(n.id)}>
                 <span className="notice-title">{n.title}</span>
                 <p className="list-view-item-desc">{n.message}</p>
+                {n.gradeName && (
+                  <span className="badge text-bg-light">{n.gradeName}</span>
+                )}
                 <div className="notice-bottom">
                   <span>{n.teacher}</span>
                   <span>{new Date(n.postedAt).toLocaleDateString()}</span>

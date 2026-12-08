@@ -30,7 +30,11 @@ export interface UserRecord {
   Category?: NamedRef[];
   SubCategory?: NamedRef[];
   SubSubCategory?: NamedRef[];
+  grade?: NamedRef;
   catId: string;
+  createdAt?: string;
+  isApproved?: boolean;
+  isActive?: boolean;
 }
 
 export interface UserListProps {
@@ -41,4 +45,13 @@ export interface UserListProps {
   onPageChange: (page: number) => void;
   onEdit: (user: UserRecord) => void;
   onDelete: (id: string) => void;
+  onChangePassword?: (id: string) => void;
+  onDeactivate?: (id: string) => void;
+  onView?: (user: UserRecord) => void;
+  onToggleActive?: (user: UserRecord) => void;
+  onLoginAs?: (user: UserRecord) => void;
+  onApprove?: (id: string, isApproved: boolean) => void;
+  approvingId?: string | null;
+  onBulkApprove?: (ids: string[], isApproved: boolean) => void;
+  bulkApproving?: boolean;
 }

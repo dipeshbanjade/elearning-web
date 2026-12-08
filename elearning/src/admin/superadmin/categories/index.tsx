@@ -1,20 +1,26 @@
 import { useState, useEffect, useCallback } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { checkValidation } from "../validation";
+import { getErrorMessage } from "../../../helper/helper";
 import superAdminRoute from "../superAdminRoute";
 import Loading from "../../../helper/Loading";
+import RightPanel from "../../../component/rightPanel";
 import CategoriesList from "./list";
+import { useToast } from "../../../component/Toast";
+import { useCategoryScope } from "../../../component/CategoryScope";
 
 interface Category {
-  _id: string;
+  id: number;
   name: string;
   description: string;
   isActive?: boolean;
 }
 
 export default function Categories() {
+  const { showToast } = useToast();
+  const { refreshCategories } = useCategoryScope();
   const [categories, setCategories] = useState<Category[]>([]);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [categoryName, setCategoryName] = useState("");
   const [description, setDescription] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
@@ -86,26 +92,39 @@ export default function Categories() {
         await superAdminRoute.saveCategories(payload);
       }
       await fetchCategories();
+      await refreshCategories();
+      showToast(
+        editingId
+          ? "Category updated successfully."
+          : "Category created successfully.",
+      );
     } catch (error) {
       console.error(error);
+      showToast(getErrorMessage(error, "Could not save category."), "error");
     }
     resetForm();
   };
 
   const handleEdit = (category: Category) => {
-    setEditingId(category._id);
+    setEditingId(category.id);
     setCategoryName(category.name);
     setDescription(category.description ?? "");
     setErrorMsg("");
     setShowForm(true);
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: number) => {
     try {
       await superAdminRoute.deleteCategory(id);
       await fetchCategories();
+      await refreshCategories();
+      showToast("Category deleted successfully.");
     } catch (error) {
       console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not delete category."),
+        "error",
+      );
     }
   };
 
@@ -126,48 +145,38 @@ export default function Categories() {
             </button>
           </div>
 
-          {showForm && (
-            <div className="alert alert-info">
-              <form onSubmit={handleFormSubmit}>
-                <div className="row g-2 align-items-start">
-                  <div className="col-md-3">
-                    <label className="form-label">Category Name</label>
-                  </div>
-                  <div className="col-md-6">
-                    <input
-                      type="text"
-                      name="name"
-                      value={categoryName}
-                      onChange={handleChange}
-                      className="form-control"
-                    />
-                    {errorMsg && (
-                      <div className="text-danger mt-1">{errorMsg}</div>
-                    )}
-                  </div>
-                </div>
-                <div className="row g-2 align-items-start mt-2">
-                  <div className="col-md-3">
-                    <label className="form-label">Description</label>
-                  </div>
-                  <div className="col-md-6">
-                    <textarea
-                      name="description"
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      className="form-control"
-                      rows={2}
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <button type="submit" className="btn btn-success w-100">
-                      {editingId ? "Update" : "Save"}
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          )}
+          <RightPanel
+            isOpen={showForm}
+            onClose={resetForm}
+            title={editingId ? "Edit category" : "Add category"}
+          >
+            <form onSubmit={handleFormSubmit}>
+              <div className="mb-3">
+                <label className="form-label">Category Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={categoryName}
+                  onChange={handleChange}
+                  className="form-control"
+                />
+                {errorMsg && <div className="text-danger mt-1">{errorMsg}</div>}
+              </div>
+              <div className="mb-3">
+                <label className="form-label">Description</label>
+                <textarea
+                  name="description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="form-control"
+                  rows={2}
+                />
+              </div>
+              <button type="submit" className="btn btn-success w-100">
+                {editingId ? "Update" : "Save"}
+              </button>
+            </form>
+          </RightPanel>
 
           <div className="d-flex align-items-center justify-content-end mb-3">
             <span className="text-muted">Total: {totalCount}</span>

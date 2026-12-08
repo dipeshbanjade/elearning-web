@@ -17,18 +17,16 @@ interface SubSubCategoryPayload {
   description: string;
   categoryId: string;
   subCategoryId: string;
+  subjectId: string;
+  googleMeetEnabled?: boolean;
 }
 
 class superAdminRoute {
   baseUrl: string = import.meta.env.VITE_BASEAPI || "http://localhost:8093/api";
-  userToken: string | undefined;
-
-  constructor() {
-    this.userToken = getStoredUser()?.token;
-  }
 
   private authHeaders() {
-    return { Authorization: `Bearer ${this.userToken}` };
+    const token = getStoredUser()?.token;
+    return { Authorization: `Bearer ${token}` };
   }
 
   async getAllCategories(page: number, limit: number, search?: string) {
@@ -65,7 +63,7 @@ class superAdminRoute {
     return saveCat?.data;
   }
 
-  async editCategories(updateId: string, data: Partial<CategoryPayload>) {
+  async editCategories(updateId: number, data: Partial<CategoryPayload>) {
     const url = this.baseUrl + `/admin/categories/${updateId}`;
     const res = await axios({
       method: "patch",
@@ -76,7 +74,7 @@ class superAdminRoute {
     return res?.data;
   }
 
-  async deleteCategory(id: string) {
+  async deleteCategory(id: number) {
     const url = this.baseUrl + `/admin/categories/${id}`;
     const res = await axios({
       method: "delete",
@@ -86,12 +84,17 @@ class superAdminRoute {
     return res?.data;
   }
 
-  async getAllSubCategories(page: number, limit: number, search?: string) {
+  async getAllSubCategories(
+    page: number,
+    limit: number,
+    search?: string,
+    categoryId?: string,
+  ) {
     const url = this.baseUrl + `/admin/subcategories`;
     const res = await axios({
       url: url,
       method: "get",
-      params: { page, limit, search },
+      params: { page, limit, search, categoryId },
       headers: this.authHeaders(),
     });
     return res?.data;
@@ -108,7 +111,7 @@ class superAdminRoute {
     return res?.data;
   }
 
-  async editSubCategory(updateId: string, data: Partial<SubCategoryPayload>) {
+  async editSubCategory(updateId: number, data: Partial<SubCategoryPayload>) {
     const url = this.baseUrl + `/admin/subcategories/${updateId}`;
     const res = await axios({
       method: "patch",
@@ -119,7 +122,7 @@ class superAdminRoute {
     return res?.data;
   }
 
-  async deleteSubCategory(id: string) {
+  async deleteSubCategory(id: number) {
     const url = this.baseUrl + `/admin/subcategories/${id}`;
     const res = await axios({
       method: "delete",
@@ -129,12 +132,18 @@ class superAdminRoute {
     return res?.data;
   }
 
-  async getAllSubSubCategories(page: number, limit: number, search?: string) {
+  async getAllSubSubCategories(
+    page: number,
+    limit: number,
+    search?: string,
+    categoryId?: string,
+    subCategoryId?: string,
+  ) {
     const url = this.baseUrl + `/admin/subsubcategories`;
     const res = await axios({
       url: url,
       method: "get",
-      params: { page, limit, search },
+      params: { page, limit, search, categoryId, subCategoryId },
       headers: this.authHeaders(),
     });
     return res?.data;
@@ -152,7 +161,7 @@ class superAdminRoute {
   }
 
   async editSubSubCategory(
-    updateId: string,
+    updateId: number,
     data: Partial<SubSubCategoryPayload>,
   ) {
     const url = this.baseUrl + `/admin/subsubcategories/${updateId}`;
@@ -165,11 +174,27 @@ class superAdminRoute {
     return res?.data;
   }
 
-  async deleteSubSubCategory(id: string) {
+  async deleteSubSubCategory(id: number) {
     const url = this.baseUrl + `/admin/subsubcategories/${id}`;
     const res = await axios({
       method: "delete",
       url: url,
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
+
+  async getSubjectReport(
+    page: number,
+    limit: number,
+    search?: string,
+    sortBy?: "popular" | "enrolled" | "browsed",
+  ) {
+    const url = this.baseUrl + `/admin/subject-report`;
+    const res = await axios({
+      url: url,
+      method: "get",
+      params: { page, limit, search, sortBy },
       headers: this.authHeaders(),
     });
     return res?.data;

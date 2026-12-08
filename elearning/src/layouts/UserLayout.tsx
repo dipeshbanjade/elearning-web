@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import LoginApi from "../api/login";
 import { getStoredUser, clearStoredUser } from "../helper/helper";
 import Loading from "../helper/Loading";
+import ImpersonationBanner from "../component/ImpersonationBanner";
 
 interface Props {
   children: ReactNode;
@@ -51,6 +52,7 @@ export default function UserLayout({ children }: Props) {
 
   return (
     <div className="app-layout">
+      <ImpersonationBanner />
       {/* ── Navbar ── */}
       <nav className="app-nav">
         <Link to="/dashboard" className="nav-logo">
@@ -81,16 +83,6 @@ export default function UserLayout({ children }: Props) {
                 <Link to="/change-password" className="dd-item" onClick={close}>
                   <span className="dd-icon">🔑</span>
                   Change Password
-                </Link>
-
-                <Link to="/login-step" className="dd-item" onClick={close}>
-                  <span className="dd-icon">📚</span>
-                  Switch Class
-                </Link>
-
-                <Link to="/switch-sector" className="dd-item" onClick={close}>
-                  <span className="dd-icon">🏷️</span>
-                  Switch Sector
                 </Link>
 
                 <div className="dd-divider" />

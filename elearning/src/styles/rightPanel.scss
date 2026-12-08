@@ -37,10 +37,40 @@ $white:         #FFFFFF;
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform .25s ease;
+  transition: transform .25s ease, width .2s ease, height .2s ease,
+    border-radius .2s ease, top .2s ease, bottom .2s ease, right .2s ease;
 
   &.open {
     transform: translateX(0);
+  }
+
+  // Full-viewport editing room — same drawer, just wider.
+  &.maximized {
+    width: 100vw !important;
+    max-width: 100vw;
+  }
+
+  // Collapses to a small floating title bar so the page behind stays
+  // usable — clicking it (or the minimize button again) restores it.
+  // Width/height are set here instead of via the `width` prop's inline
+  // style, which is dropped while minimized so this can take over.
+  &.minimized {
+    top: auto;
+    bottom: 16px;
+    right: 16px;
+    width: 280px;
+    height: auto;
+    border-radius: 12px;
+    cursor: pointer;
+
+    .right-panel-body {
+      display: none;
+    }
+
+    .right-panel-head {
+      border-bottom: none;
+      border-radius: 12px;
+    }
   }
 }
 
@@ -58,18 +88,41 @@ $white:         #FFFFFF;
   font-size: 1.1rem;
   font-weight: 700;
   color: $text;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.right-panel-close {
+.right-panel-controls {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  flex-shrink: 0;
+}
+
+.right-panel-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   background: transparent;
-  font-size: 1.4rem;
-  line-height: 1;
   color: $text-muted;
   cursor: pointer;
-  padding: .25rem .5rem;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border-radius: 8px;
   transition: background .15s, color .15s;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 
   &:hover {
     background: $border;

@@ -6,7 +6,7 @@ import {
 import Pagination from "../../../component/Pagination";
 
 interface Category {
-  _id: string;
+  id: number;
   name: string;
   description: string;
   isActive?: boolean;
@@ -19,7 +19,7 @@ interface CategoriesListProps {
   totalPage: number;
   onPageChange: (page: number) => void;
   onEdit: (category: Category) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: number) => void;
 }
 
 export default function CategoriesList({
@@ -32,13 +32,13 @@ export default function CategoriesList({
   onDelete,
 }: CategoriesListProps) {
   const rows = data.map((cat, index) => ({
-    id: cat._id,
+    id: cat.id,
     sn: (currentPage - 1) * pageSize + index + 1,
     name: cat.name,
     status: cat.isActive,
   }));
 
-  const findCategory = (id: string) => data.find((c) => c._id === id);
+  const findCategory = (id: number) => data.find((c) => c.id === id);
 
   const columns: GridColDef[] = [
     {

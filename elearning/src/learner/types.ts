@@ -1,37 +1,39 @@
 export interface SubjectListItem {
-  _id: string;
+  id: string;
   name: string;
   description?: string;
 }
 
 export interface ChapterContentItem {
-  _id: string;
+  id: string;
   title: string;
   content?: string;
 }
 
 export interface ChapterVideoItem {
-  _id: string;
+  id: string;
   title?: string;
-  videoLink?: { public_id?: string; url?: string };
+  videoLinkPublicId?: string;
+  videoLinkUrl?: string;
   order?: number;
 }
 
 export interface ChapterPdfItem {
-  _id: string;
+  id: string;
   title?: string;
-  file?: { public_id?: string; url?: string };
+  filePublicId?: string;
+  fileUrl?: string;
 }
 
 export interface ChapterAssignmentItem {
-  _id: string;
+  id: string;
   title?: string;
   hint?: string;
   deadline?: string;
 }
 
 export interface ChapterPracticeItem {
-  _id: string;
+  id: string;
   question: string;
   option: string[];
   answer: string;
@@ -44,8 +46,19 @@ export interface SidebarAssignment extends ChapterAssignmentItem {
   chapterTitle: string;
 }
 
+export interface LiveClassItem {
+  id: number;
+  title: string;
+  teacherName: string;
+  subjectName: string;
+  startTime: string;
+  endTime: string;
+  meetLink: string;
+  status: "upcoming" | "live" | "ended" | "cancelled";
+}
+
 export interface Chapter {
-  _id: string;
+  id: string;
   subSubCategoryId: string;
   chapterTitle: string;
   chapterDesc?: string;

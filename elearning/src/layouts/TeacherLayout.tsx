@@ -4,6 +4,7 @@ import LoginApi from "../api/login";
 import { getStoredUser, clearStoredUser } from "../helper/helper";
 import Loading from "../helper/Loading";
 import TeacherSidebar from "./TeacherSidebar";
+import ImpersonationBanner from "../component/ImpersonationBanner";
 
 export default function TeacherLayout() {
   const navigate = useNavigate();
@@ -48,6 +49,7 @@ export default function TeacherLayout() {
 
   return (
     <div className="app-layout">
+      <ImpersonationBanner />
       <nav className="app-nav">
         <div className="d-flex align-items-center gap-3">
           <button

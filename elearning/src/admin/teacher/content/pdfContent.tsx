@@ -1,7 +1,12 @@
 import { useState } from "react";
-import type { SubmitEvent } from "react";
-import teacherRoute, { type ChapterDetail, type ChapterPdf } from "../teacherRoute";
+import type { ChangeEvent, SubmitEvent } from "react";
+import { getErrorMessage } from "../../../helper/helper";
+import teacherRoute, {
+  type ChapterDetail,
+  type ChapterPdf,
+} from "../teacherRoute";
 import RightPanel from "../../../component/rightPanel";
+import { useToast } from "../../../component/Toast";
 
 const emptyPdfForm = { title: "", url: "" };
 
@@ -14,11 +19,13 @@ export default function PdfContent({
   pdfs: ChapterPdf[];
   onUpdate: (chapter: ChapterDetail) => void;
 }) {
+  const { showToast } = useToast();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyPdfForm);
   const [urlError, setUrlError] = useState("");
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const resetForm = () => {
     setForm(emptyPdfForm);
@@ -35,9 +42,9 @@ export default function PdfContent({
   };
 
   const handleEdit = (pdf: ChapterPdf) => {
-    setForm({ title: pdf.title ?? "", url: pdf.file?.url ?? "" });
+    setForm({ title: pdf.title ?? "", url: pdf.fileUrl ?? "" });
     setUrlError("");
-    setEditingId(pdf._id);
+    setEditingId(pdf.id);
     setShowForm(true);
   };
 
@@ -54,11 +61,43 @@ export default function PdfContent({
         ? await teacherRoute.updateChapterPdf(chapterId, editingId, form)
         : await teacherRoute.addChapterPdf(chapterId, form);
       onUpdate(res.data);
+      showToast(
+        editingId ? "PDF updated successfully." : "PDF added successfully.",
+      );
       resetForm();
     } catch (error) {
       console.error(error);
+      showToast(getErrorMessage(error, "Could not save PDF."), "error");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !form.title.trim()) {
+      setUrlError("Enter a title before uploading a file");
+      return;
+    }
+    try {
+      setUploading(true);
+      setUrlError("");
+      const res = await teacherRoute.uploadChapterPdf(
+        chapterId,
+        form.title,
+        file,
+      );
+      onUpdate(res.data);
+      showToast("File uploaded successfully.");
+      resetForm();
+    } catch (error) {
+      console.error(error);
+      const message = getErrorMessage(error, "Could not upload the book file");
+      setUrlError(message);
+      showToast(message, "error");
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -90,6 +129,21 @@ export default function PdfContent({
               }
               className="form-control"
             />
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Upload PDF / book file</label>
+            <input
+              type="file"
+              className="form-control mb-2"
+              accept=".pdf,image/png,image/jpeg,image/webp"
+              onChange={handleFileUpload}
+              disabled={uploading || !form.title.trim()}
+            />
+            <div className="form-text">
+              Files are stored in the selected grade folder.
+            </div>
+            {uploading && <div className="form-text">Uploading...</div>}
           </div>
 
           <div className="mb-3">
@@ -127,13 +181,13 @@ export default function PdfContent({
         </thead>
         <tbody>
           {pdfs.map((pdf, index) => (
-            <tr key={pdf._id}>
+            <tr key={pdf.id}>
               <td>{index + 1}</td>
               <td>{pdf.title}</td>
               <td>
-                {pdf.file?.url && (
-                  <a href={pdf.file.url} target="_blank" rel="noreferrer">
-                    {pdf.file.url}
+                {pdf.fileUrl && (
+                  <a href={pdf.fileUrl} target="_blank" rel="noreferrer">
+                    {pdf.fileUrl}
                   </a>
                 )}
               </td>

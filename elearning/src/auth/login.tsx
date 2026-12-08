@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { checkEmail, checkPassword, setStoredUser } from "../helper/helper";
 import LoginApi from "../api/login";
+import companyProfileApi from "../api/companyProfileApi";
 import Loading from "../helper/Loading";
+import { useToast } from "../component/Toast";
 
 interface ErrorState {
   usernameErr: string;
@@ -10,23 +12,45 @@ interface ErrorState {
 }
 
 export default function Login() {
+  const { showToast } = useToast();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<ErrorState>({
     usernameErr: "",
     passwordErr: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [loggingIn, setLoggingIn] = useState(false);
   const [formError, setFormError] = useState("");
+  const [registrationOpen, setRegistrationOpen] = useState(true);
+  const [offerCategories, setOfferCategories] = useState<
+    { id: number; name: string; subCategories?: { id: number; name: string }[] }[]
+  >([]);
+  const [companyName, setCompanyName] = useState("");
+  const [tagline, setTagline] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
     LoginApi.getAppData().then((res) => {
       if (res?.success) {
         localStorage.setItem("sector", JSON.stringify(res.data));
+        setOfferCategories(Array.isArray(res.data) ? res.data : []);
       }
     });
   }, []);
+
+  useEffect(() => {
+    companyProfileApi
+      .fetchPublicSettings()
+      .then((res) => {
+        setRegistrationOpen(res?.data?.allowLearnerRegistration ?? true);
+        setCompanyName(res?.data?.schoolName ?? "");
+        setTagline(res?.data?.tagline ?? "");
+      })
+      .catch(() => setRegistrationOpen(true));
+  }, []);
+
+  const brandName = companyName || "eLearning";
 
   const formValidation = () => {
     let isValid = true;
@@ -58,6 +82,13 @@ export default function Login() {
           subjectList: login?.subjectList || [],
         };
         setStoredUser(userData);
+        if (userData.userRole === "user" && userData.isApproved === false) {
+          showToast(
+            "Login successful. Your account is still awaiting superadmin approval — access will end after your first day.",
+          );
+        } else {
+          showToast("Login successful.");
+        }
         if (userData.userRole === "sup") {
           navigate("/admin");
         } else if (userData.userRole === "teacher") {
@@ -74,11 +105,15 @@ export default function Login() {
       const message = Array.isArray(login?.message)
         ? login.message.join(", ")
         : login?.message;
-      setFormError(message || "Invalid email or password.");
+      const errorMessage = message || "Invalid email or password.";
+      setFormError(errorMessage);
+      showToast(errorMessage, "error");
       setLoggingIn(false);
     } catch (err) {
       console.error("Login failed:", err);
-      setFormError("Something went wrong. Please try again.");
+      const errorMessage = "Something went wrong. Please try again.";
+      setFormError(errorMessage);
+      showToast(errorMessage, "error");
       setLoggingIn(false);
     }
   };
@@ -89,36 +124,38 @@ export default function Login() {
     <div className="auth-page">
       <div className="auth-brand">
         <div className="brand-inner">
-          <div className="brand-logo">
-            eLearning <span className="logo-badge">Pro</span>
+          <div className="brand-logo">{brandName}</div>
+
+          <div className="brand-middle">
+            <h2 className="brand-headline">
+              {tagline || "Learn smarter, grow faster."}
+            </h2>
+
+            {offerCategories.length > 0 && (
+              <div className="brand-offer">
+                <h3 className="brand-offer-title">What we offer</h3>
+                <div className="offer-categories">
+                  {offerCategories.map((cat) => (
+                    <div className="offer-category" key={cat.id}>
+                      <span className="offer-category-name">{cat.name}</span>
+                      {cat.subCategories?.map((sub) => (
+                        <span className="offer-chip" key={sub.id}>
+                          {sub.name}
+                        </span>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-          <h2 className="brand-headline">
-            Learn smarter,
-            <br />
-            grow faster.
-          </h2>
-          <p className="brand-sub">
-            Access thousands of courses taught by expert instructors and take
-            your skills to the next level.
-          </p>
-          <ul className="brand-features">
-            <li>
-              <span className="check-icon">✓</span>Expert-led video courses
-            </li>
-            <li>
-              <span className="check-icon">✓</span>Learn at your own pace
-            </li>
-            <li>
-              <span className="check-icon">✓</span>Certificates upon completion
-            </li>
-          </ul>
         </div>
       </div>
 
       <div className="auth-form-panel">
         <div className="auth-card">
           <div className="auth-header">
-            <div className="auth-logo-mobile">eLearning</div>
+            <div className="auth-logo-mobile">{brandName}</div>
             <h1>Welcome back</h1>
             <p>Sign in to continue to your dashboard</p>
           </div>
@@ -147,14 +184,25 @@ export default function Login() {
 
             <div className="auth-field">
               <label htmlFor="password">Password</label>
-              <input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={error.passwordErr ? "is-error" : ""}
-              />
+              <div className="auth-password-wrap">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className={error.passwordErr ? "is-error" : ""}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  tabIndex={-1}
+                >
+                  {showPassword ? "🙈" : "👁"}
+                </button>
+              </div>
               {error.passwordErr && (
                 <span className="field-error">⚠ {error.passwordErr}</span>
               )}
@@ -170,8 +218,23 @@ export default function Login() {
           </form>
 
           <div className="auth-switch">
-            Don't have an account?<a href="/register">Create one</a>
+            Don't have an account?
+            {registrationOpen ? (
+              <a href="/register">Create one</a>
+            ) : (
+              <span
+                className="auth-switch-disabled"
+                title="The administrator has turned off online registration"
+              >
+                Create one
+              </span>
+            )}
           </div>
+          {!registrationOpen && (
+            <p className="auth-switch-note">
+              Online registration has been turned off by the administrator.
+            </p>
+          )}
         </div>
       </div>
     </div>

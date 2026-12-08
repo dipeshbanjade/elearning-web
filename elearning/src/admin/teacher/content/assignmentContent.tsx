@@ -1,12 +1,14 @@
 import { useState } from "react";
-import type { SubmitEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import { checkValidation } from "../../superadmin/validation";
+import { getErrorMessage } from "../../../helper/helper";
 import teacherRoute, {
   type ChapterDetail,
   type ChapterAssignment,
 } from "../teacherRoute";
 import RightPanel from "../../../component/rightPanel";
 import RichTextEditor from "../../../component/RichTextEditor";
+import { useToast } from "../../../component/Toast";
 
 const emptyAssignmentForm = { title: "", hint: "", deadline: "" };
 
@@ -19,17 +21,42 @@ export default function AssignmentContent({
   assignments: ChapterAssignment[];
   onUpdate: (chapter: ChapterDetail) => void;
 }) {
+  const { showToast } = useToast();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyAssignmentForm);
   const [titleError, setTitleError] = useState("");
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [extracting, setExtracting] = useState(false);
+  const [extractError, setExtractError] = useState("");
 
   const resetForm = () => {
     setForm(emptyAssignmentForm);
     setTitleError("");
     setEditingId(null);
     setShowForm(false);
+    setExtractError("");
+  };
+
+  const handleExtract = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      setExtracting(true);
+      setExtractError("");
+      const result = await teacherRoute.extractText(file);
+      setForm((previous) => ({
+        ...previous,
+        hint: result.html || result.text,
+      }));
+    } catch (error) {
+      console.error(error);
+      setExtractError("Could not extract readable text from this file.");
+      showToast("Could not extract readable text from this file.", "error");
+    } finally {
+      setExtracting(false);
+    }
   };
 
   const openAddForm = () => {
@@ -46,7 +73,7 @@ export default function AssignmentContent({
       deadline: assignment.deadline?.slice(0, 10) ?? "",
     });
     setTitleError("");
-    setEditingId(assignment._id);
+    setEditingId(assignment.id);
     setShowForm(true);
   };
 
@@ -64,9 +91,18 @@ export default function AssignmentContent({
         ? await teacherRoute.updateChapterAssignment(chapterId, editingId, form)
         : await teacherRoute.addChapterAssignment(chapterId, form);
       onUpdate(res.data);
+      showToast(
+        editingId
+          ? "Assignment updated successfully."
+          : "Assignment created successfully.",
+      );
       resetForm();
     } catch (error) {
       console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not save assignment."),
+        "error",
+      );
     } finally {
       setSaving(false);
     }
@@ -106,6 +142,17 @@ export default function AssignmentContent({
 
           <div className="mb-3">
             <label className="form-label">Hint</label>
+            <input
+              type="file"
+              className="form-control mb-2"
+              accept="image/*,.pdf,.docx"
+              onChange={handleExtract}
+              disabled={extracting}
+            />
+            {extracting && <div className="form-text">Reading file...</div>}
+            {extractError && (
+              <div className="text-danger mt-1">{extractError}</div>
+            )}
             <RichTextEditor
               value={form.hint}
               onChange={(value) =>
@@ -149,10 +196,13 @@ export default function AssignmentContent({
         </thead>
         <tbody>
           {assignments.map((assignment, index) => (
-            <tr key={assignment._id}>
+            <tr key={assignment.id}>
               <td>{index + 1}</td>
               <td>{assignment.title}</td>
-              <td dangerouslySetInnerHTML={{ __html: assignment.hint ?? "" }} />
+              <td
+                className="rich-content"
+                dangerouslySetInnerHTML={{ __html: assignment.hint ?? "" }}
+              />
               <td>{assignment.deadline?.slice(0, 10)}</td>
               <td className="text-end">
                 <button

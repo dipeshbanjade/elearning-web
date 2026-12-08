@@ -19,5 +19,23 @@ class learnerApi {
     });
     return res?.data;
   }
+
+  async fetchNotices() {
+    const res = await axios({
+      method: "get",
+      url: `${this.baseUrl}/notices`,
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
+
+  async fetchUpcomingLiveClasses() {
+    const res = await axios({
+      method: "get",
+      url: `${this.baseUrl}/learner/live-classes`,
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
 }
 export default new learnerApi();
