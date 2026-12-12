@@ -3,10 +3,11 @@ import { NavLink, useLocation } from "react-router-dom";
 
 interface Props {
   open: boolean;
+  collapsed?: boolean;
   onLinkClick: () => void;
 }
 
-export default function AdminSidebar({ open, onLinkClick }: Props) {
+export default function AdminSidebar({ open, collapsed, onLinkClick }: Props) {
   const location = useLocation();
   const [settingOpen, setSettingOpen] = useState(
     location.pathname.startsWith("/admin/setting"),
@@ -23,7 +24,7 @@ export default function AdminSidebar({ open, onLinkClick }: Props) {
 
   return (
     <aside
-      className={`bg-white border-end admin-sidebar ${open ? "open" : ""}`}
+      className={`bg-white border-end admin-sidebar ${open ? "open" : ""} ${collapsed ? "collapsed" : ""}`}
     >
       <ul className="nav flex-column p-3">
         <li className="nav-item">

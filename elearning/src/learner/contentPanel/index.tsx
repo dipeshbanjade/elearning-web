@@ -5,6 +5,7 @@ import ContentTabs, { type ContentTab } from "../contentTabs";
 import LearningPanel from "../learningPanel";
 import NotebookPanel from "../notebookPanel";
 import PracticePanel from "../practicePanel";
+import ImportantQuestionPanel from "../importantQuestionPanel";
 import ChapterContentList from "./chapterContentList";
 import ChapterAssignmentList from "./chapterAssignmentList";
 
@@ -40,6 +41,12 @@ export default function ContentPanel({ chapter }: Props) {
       )}
       {activeTab === "assignment" && (
         <ChapterAssignmentList items={chapter.chapterAssignment} />
+      )}
+      {activeTab === "important" && (
+        <ImportantQuestionPanel
+          chapterTitle={chapter.chapterTitle}
+          questions={chapter.chapterImportantQuestion ?? []}
+        />
       )}
     </>
   );

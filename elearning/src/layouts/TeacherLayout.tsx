@@ -10,6 +10,7 @@ export default function TeacherLayout() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -59,6 +60,16 @@ export default function TeacherLayout() {
             aria-label="Toggle menu"
           >
             <span className="navbar-toggler-icon" />
+          </button>
+
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={() => setSidebarCollapsed((c) => !c)}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!sidebarCollapsed}
+          >
+            {sidebarCollapsed ? "»" : "«"}
           </button>
 
           <Link
@@ -112,6 +123,7 @@ export default function TeacherLayout() {
 
         <TeacherSidebar
           open={sidebarOpen}
+          collapsed={sidebarCollapsed}
           onLinkClick={() => setSidebarOpen(false)}
         />
 

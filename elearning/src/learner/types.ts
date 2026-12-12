@@ -39,6 +39,12 @@ export interface ChapterPracticeItem {
   answer: string;
 }
 
+export interface ChapterImportantQuestionItem {
+  id: string;
+  question: string;
+  answer?: string;
+}
+
 // A chapter's assignment, carried alongside the title of the chapter it
 // came from — used for the sidebar/right-panel assignment views, which show
 // assignments across every chapter in a subject at once.
@@ -69,4 +75,5 @@ export interface Chapter {
   chapterPdf: ChapterPdfItem[];
   chapterAssignment: ChapterAssignmentItem[];
   chapterPractice: ChapterPracticeItem[];
+  chapterImportantQuestion: ChapterImportantQuestionItem[];
 }

@@ -30,6 +30,7 @@ export default function SuperAdminLayout() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -80,6 +81,16 @@ export default function SuperAdminLayout() {
               <span className="navbar-toggler-icon" />
             </button>
 
+            <button
+              type="button"
+              className="sidebar-collapse-btn"
+              onClick={() => setSidebarCollapsed((c) => !c)}
+              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-expanded={!sidebarCollapsed}
+            >
+              {sidebarCollapsed ? "»" : "«"}
+            </button>
+
             <Link to="/admin" className="nav-logo" onClick={() => setSidebarOpen(false)}>
               eLearning Admin
             </Link>
@@ -125,7 +136,11 @@ export default function SuperAdminLayout() {
             />
           )}
 
-          <AdminSidebar open={sidebarOpen} onLinkClick={() => setSidebarOpen(false)} />
+          <AdminSidebar
+            open={sidebarOpen}
+            collapsed={sidebarCollapsed}
+            onLinkClick={() => setSidebarOpen(false)}
+          />
 
           <main className="admin-content">
             <Outlet />

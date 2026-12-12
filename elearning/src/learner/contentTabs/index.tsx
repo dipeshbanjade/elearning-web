@@ -3,7 +3,8 @@ export type ContentTab =
   | "video"
   | "pdf"
   | "practice"
-  | "assignment";
+  | "assignment"
+  | "important";
 
 interface Props {
   activeTab: ContentTab;
@@ -47,6 +48,13 @@ export default function ContentTabs({ activeTab, onChange }: Props) {
       >
         <span className="content-tab-icon">📁</span>
         Assignment
+      </button>
+      <button
+        className={`content-tab ${activeTab === "important" ? "active" : ""}`}
+        onClick={() => onChange("important")}
+      >
+        <span className="content-tab-icon">📁</span>
+        Important Question
       </button>
     </div>
   );

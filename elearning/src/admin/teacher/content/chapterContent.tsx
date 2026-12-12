@@ -7,8 +7,15 @@ import VideoContent from "./videoContent";
 import PdfContent from "./pdfContent";
 import PracticeQuestion from "./practiceQuestion";
 import AssignmentContent from "./assignmentContent";
+import ImportantQuestion from "./importantQuestion";
 
-type DetailTab = "content" | "video" | "pdf" | "assignment" | "practice";
+type DetailTab =
+  | "content"
+  | "video"
+  | "pdf"
+  | "assignment"
+  | "practice"
+  | "important";
 
 export default function ChapterContent() {
   const { chapterId } = useParams<{ id: string; chapterId: string }>();
@@ -120,6 +127,16 @@ function ChapterContentBody({ chapterId }: { chapterId: string }) {
               Assignment
             </button>
           </li>
+          <li className="nav-item">
+            <button
+              type="button"
+              className={`nav-link ${activeTab === "important" ? "active" : ""}`}
+              onClick={() => setActiveTab("important")}
+            >
+              <span className="chapter-tab-icon">📁</span>
+              Important Question
+            </button>
+          </li>
         </ul>
 
         <div className="chapter-tab-body">
@@ -155,6 +172,13 @@ function ChapterContentBody({ chapterId }: { chapterId: string }) {
             <AssignmentContent
               chapterId={chapterId}
               assignments={chapter.chapterAssignment}
+              onUpdate={setChapter}
+            />
+          )}
+          {activeTab === "important" && (
+            <ImportantQuestion
+              chapterId={chapterId}
+              questions={chapter.chapterImportantQuestion ?? []}
               onUpdate={setChapter}
             />
           )}

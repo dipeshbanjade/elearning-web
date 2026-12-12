@@ -47,6 +47,12 @@ export interface ChapterPractice {
   answer: string;
 }
 
+export interface ChapterImportantQuestion {
+  id: string;
+  question: string;
+  answer?: string;
+}
+
 export interface ChapterContentItem {
   id: string;
   title: string;
@@ -59,6 +65,7 @@ export interface ChapterDetail extends Chapter {
   chapterPdf: ChapterPdf[];
   chapterAssignment: ChapterAssignment[];
   chapterPractice: ChapterPractice[];
+  chapterImportantQuestion: ChapterImportantQuestion[];
 }
 
 export interface TeacherAssignedSubject {
@@ -357,6 +364,49 @@ class teacherRoute {
     questions: { question: string; option: string[]; answer: string }[],
   ) {
     const url = `${this.baseUrl}/teacher/chapter/${chapterId}/practice/bulk`;
+    const res = await axios({
+      url,
+      method: "post",
+      data: { questions },
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
+
+  async addChapterImportantQuestion(
+    chapterId: string,
+    data: { question: string; answer?: string },
+  ) {
+    const url = `${this.baseUrl}/teacher/chapter/${chapterId}/important-question`;
+    const res = await axios({
+      url,
+      method: "post",
+      data,
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
+
+  async updateChapterImportantQuestion(
+    chapterId: string,
+    itemId: string,
+    data: { question: string; answer?: string },
+  ) {
+    const url = `${this.baseUrl}/teacher/chapter/${chapterId}/important-question/${itemId}`;
+    const res = await axios({
+      url,
+      method: "patch",
+      data,
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
+
+  async bulkAddChapterImportantQuestion(
+    chapterId: string,
+    questions: { question: string; answer?: string }[],
+  ) {
+    const url = `${this.baseUrl}/teacher/chapter/${chapterId}/important-question/bulk`;
     const res = await axios({
       url,
       method: "post",

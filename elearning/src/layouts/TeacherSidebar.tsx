@@ -4,6 +4,7 @@ import superAdminRoute from "../admin/superadmin/superAdminRoute";
 
 interface Props {
   open: boolean;
+  collapsed?: boolean;
   onLinkClick: () => void;
 }
 
@@ -24,7 +25,7 @@ interface AssignedCategory {
   grades: AssignedGrade[];
 }
 
-export default function TeacherSidebar({ open, onLinkClick }: Props) {
+export default function TeacherSidebar({ open, collapsed, onLinkClick }: Props) {
   const location = useLocation();
   const [subCategoriesOpen, setSubCategoriesOpen] = useState(
     location.pathname.startsWith("/teacher/content"),
@@ -66,7 +67,7 @@ export default function TeacherSidebar({ open, onLinkClick }: Props) {
 
   return (
     <aside
-      className={`bg-white border-end admin-sidebar ${open ? "open" : ""}`}
+      className={`bg-white border-end admin-sidebar ${open ? "open" : ""} ${collapsed ? "collapsed" : ""}`}
     >
       <ul className="nav flex-column p-3">
         <li className="nav-item">
