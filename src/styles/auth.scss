@@ -123,6 +123,18 @@ body {
       line-height: 1.25;
       letter-spacing: -.5px;
       margin: 0 0 .5rem;
+
+      // The tagline is admin-editable and can run long — at that length the
+      // short-punchy-statement treatment above reads as oversized, shouty
+      // text, so drop down to a calmer body-copy style instead.
+      &--long {
+        font-size: 1.1rem;
+        font-weight: 500;
+        line-height: 1.6;
+        letter-spacing: normal;
+        max-width: 440px;
+        color: rgba(255, 255, 255, .92);
+      }
     }
 
     .brand-sub {

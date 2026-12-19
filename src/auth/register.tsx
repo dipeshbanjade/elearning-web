@@ -143,7 +143,9 @@ export default function Register() {
           <div className="brand-logo">{brandName}</div>
 
           <div className="brand-middle">
-            <h2 className="brand-headline">
+            <h2
+              className={`brand-headline ${tagline.length > 60 ? "brand-headline--long" : ""}`}
+            >
               {tagline || "Start your learning journey today."}
             </h2>
 

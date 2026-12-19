@@ -128,7 +128,9 @@ export default function Login() {
           <div className="brand-logo">{brandName}</div>
 
           <div className="brand-middle">
-            <h2 className="brand-headline">
+            <h2
+              className={`brand-headline ${tagline.length > 60 ? "brand-headline--long" : ""}`}
+            >
               {tagline || "Learn smarter, grow faster."}
             </h2>
 
