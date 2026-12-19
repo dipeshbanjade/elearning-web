@@ -2,17 +2,36 @@ import type { Chapter } from "../types";
 
 interface Props {
   chapter: Chapter;
+  index: number;
   isActive: boolean;
+  isCompleted: boolean;
   onSelect: () => void;
 }
 
-export default function ChapterItem({ chapter, isActive, onSelect }: Props) {
+export default function ChapterItem({
+  chapter,
+  index,
+  isActive,
+  isCompleted,
+  onSelect,
+}: Props) {
+  const topicCount = chapter.chapterContent.length;
+
   return (
-    <div className={`chapter-item ${isActive ? "active" : ""}`}>
-      <button className="chapter-head" onClick={onSelect}>
-        <span className="chapter-title">{chapter.chapterTitle}</span>
-        <span className="chapter-count">{chapter.chapterVideo.length}</span>
-      </button>
-    </div>
+    <button
+      className={`chapter-item ${isActive ? "active" : ""} ${isCompleted ? "completed" : ""}`}
+      onClick={onSelect}
+    >
+      <span className="chapter-item-number">
+        {isCompleted ? "✓" : index + 1}
+      </span>
+      <span className="chapter-item-text">
+        <span className="chapter-item-title">{chapter.chapterTitle}</span>
+        <span className="chapter-item-meta">
+          {topicCount} {topicCount === 1 ? "topic" : "topics"}
+          {isActive && !isCompleted && " · In progress"}
+        </span>
+      </span>
+    </button>
   );
 }

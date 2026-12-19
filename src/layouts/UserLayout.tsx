@@ -15,6 +15,8 @@ export default function UserLayout({ children }: Props) {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [search, setSearch] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const user = getStoredUser();
 
@@ -33,6 +35,18 @@ export default function UserLayout({ children }: Props) {
     };
     document.addEventListener("mousedown", handle);
     return () => document.removeEventListener("mousedown", handle);
+  }, []);
+
+  // Ctrl/Cmd+K jumps to the search box, same shortcut shown in its placeholder.
+  useEffect(() => {
+    const handle = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", handle);
+    return () => document.removeEventListener("keydown", handle);
   }, []);
 
   const close = () => setOpen(false);
@@ -56,17 +70,42 @@ export default function UserLayout({ children }: Props) {
       {/* ── Navbar ── */}
       <nav className="app-nav">
         <Link to="/dashboard" className="nav-logo">
-          eLearning
+          <span className="nav-logo-mark">e</span> eLearning
         </Link>
 
-        <div className="nav-right" ref={dropdownRef}>
+        <div className="nav-search">
+          <span className="nav-search-icon">🔍</span>
+          <input
+            ref={searchRef}
+            type="text"
+            placeholder="Search subjects, chapters, questions..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <kbd className="nav-search-kbd">Ctrl K</kbd>
+        </div>
+
+        <div className="nav-actions">
+          <button
+            className="nav-bell-btn"
+            type="button"
+            title="Notifications"
+            aria-label="Notifications"
+          >
+            🔔
+          </button>
+
+          <div className="nav-right" ref={dropdownRef}>
           <button
             className="nav-avatar-btn"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
           >
             <span className="avatar-circle">{initial}</span>
-            <span className="avatar-name">{fullname}</span>
+            <span className="avatar-text">
+              <span className="avatar-name">{fullname}</span>
+              <span className="avatar-role">Learner</span>
+            </span>
             <span className={`avatar-chevron ${open ? "open" : ""}`}>▼</span>
           </button>
 
@@ -94,6 +133,7 @@ export default function UserLayout({ children }: Props) {
               </div>
             </div>
           )}
+          </div>
         </div>
       </nav>
 

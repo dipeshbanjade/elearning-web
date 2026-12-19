@@ -8,6 +8,7 @@ interface Props {
   onSubjectChange: (subjectId: string) => void;
   chapters: Chapter[];
   activeChapterId: string | null;
+  completedChapterIds: Set<string>;
   onSelectChapter: (chapterId: string) => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -19,6 +20,7 @@ export default function LeftPanel({
   onSubjectChange,
   chapters,
   activeChapterId,
+  completedChapterIds,
   onSelectChapter,
   mobileOpen,
   onCloseMobile,
@@ -39,12 +41,14 @@ export default function LeftPanel({
       <SubjectSwitcher
         subjectList={subjectList}
         selectedSubjectId={selectedSubjectId}
+        chapterCount={chapters.length}
         onChange={onSubjectChange}
       />
 
       <ChapterSidebar
         chapters={chapters}
         activeChapterId={activeChapterId}
+        completedChapterIds={completedChapterIds}
         onSelectChapter={onSelectChapter}
       />
     </aside>

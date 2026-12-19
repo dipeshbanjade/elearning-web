@@ -18,11 +18,15 @@ export default function ChapterContentList({ items }: Props) {
 
   return (
     <div className="chapter-content-list">
-      {items.map((item) => {
+      {items.map((item, index) => {
         const isOpen = item.id === openId;
         return (
-          <div className="chapter-content-item" key={item.id}>
+          <div
+            className={`chapter-content-item ${isOpen ? "open" : ""}`}
+            key={item.id}
+          >
             <button className="chapter-content-head" onClick={() => toggle(item.id)}>
+              <span className="chapter-content-number">{index + 1}</span>
               <h4 className="chapter-content-title">{item.title}</h4>
               <span className="chapter-content-toggle">{isOpen ? "−" : "+"}</span>
             </button>

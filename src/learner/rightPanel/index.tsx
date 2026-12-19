@@ -9,6 +9,8 @@ import LiveClassPanel from "../liveClassPanel";
 interface Props {
   subjectId: string;
   progress: ProgressStat[];
+  chaptersTotal: number;
+  chaptersDone: number;
   assignments: SidebarAssignment[];
   onOpenProgress: () => void;
   onOpenAssignment: (assignmentId: string) => void;
@@ -21,6 +23,8 @@ interface Props {
 
 export default function RightPanel({
   progress,
+  chaptersTotal,
+  chaptersDone,
   assignments,
   onOpenProgress,
   onOpenAssignment,
@@ -33,7 +37,12 @@ export default function RightPanel({
   return (
     <aside className="right-panel">
       <LiveClassPanel liveClasses={liveClasses} />
-      <ProgressPanel stats={progress} onOpen={onOpenProgress} />
+      <ProgressPanel
+        stats={progress}
+        chaptersTotal={chaptersTotal}
+        chaptersDone={chaptersDone}
+        onOpen={onOpenProgress}
+      />
       <AssignmentPanel
         assignments={assignments}
         onSelect={onOpenAssignment}

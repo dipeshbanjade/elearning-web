@@ -16,6 +16,21 @@ import type {
 } from "./types";
 import ChangePassword from "./changePassword";
 
+// Chapter-completion isn't tracked by the backend yet — kept client-side
+// per browser so the "N of M done" sidebar progress and the "Mark
+// complete & next" button have something real to drive them instead of
+// a fabricated number.
+const COMPLETED_CHAPTERS_KEY = "learnerCompletedChapters";
+
+const loadCompletedChapterIds = (): Set<string> => {
+  try {
+    const raw = localStorage.getItem(COMPLETED_CHAPTERS_KEY);
+    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+  } catch {
+    return new Set();
+  }
+};
+
 interface InitData {
   subjectList?: SubjectListItem[];
   selectedSubjectId?: string;
@@ -48,6 +63,9 @@ export default function Dashboard() {
     kind: "chapter",
     chapterId: "",
   });
+  const [completedChapterIds, setCompletedChapterIds] = useState<Set<string>>(
+    loadCompletedChapterIds,
+  );
   const [initLoading, setInitLoading] = useState(true);
   const [initError, setInitError] = useState<string | null>(null);
 
@@ -153,6 +171,22 @@ export default function Dashboard() {
     setSidebarOpen(false);
   };
 
+  const handleMarkComplete = (chapterId: string, nextChapterId?: string) => {
+    setCompletedChapterIds((prev) => {
+      if (prev.has(chapterId)) return prev;
+      const next = new Set(prev).add(chapterId);
+      localStorage.setItem(
+        COMPLETED_CHAPTERS_KEY,
+        JSON.stringify([...next]),
+      );
+      return next;
+    });
+    if (nextChapterId) {
+      setView({ kind: "chapter", chapterId: nextChapterId });
+      setLastChapterId(nextChapterId);
+    }
+  };
+
   if (initLoading) return <Loading />;
 
   if (initError) {
@@ -203,6 +237,7 @@ export default function Dashboard() {
           onSubjectChange={handleSubjectChange}
           chapters={chapters}
           activeChapterId={lastChapterId}
+          completedChapterIds={completedChapterIds}
           onSelectChapter={handleSelectChapter}
           mobileOpen={sidebarOpen}
           onCloseMobile={() => setSidebarOpen(false)}
@@ -219,6 +254,8 @@ export default function Dashboard() {
             assignments={allAssignments}
             subjectId={selectedSubjectId ?? ""}
             subjectName={subjectName}
+            completedChapterIds={completedChapterIds}
+            onMarkComplete={handleMarkComplete}
             onNavigate={setView}
             onClose={() =>
               setView({ kind: "chapter", chapterId: lastChapterId ?? "" })
@@ -231,6 +268,10 @@ export default function Dashboard() {
           key={`right-${selectedSubjectId}`}
           subjectId={selectedSubjectId ?? ""}
           progress={mockProgress[selectedSubjectId ?? ""] ?? []}
+          chaptersTotal={chapters.length}
+          chaptersDone={
+            chapters.filter((c) => completedChapterIds.has(c.id)).length
+          }
           assignments={sidebarAssignment}
           onOpenProgress={() => setView({ kind: "progress" })}
           onOpenAssignment={(assignmentId) =>

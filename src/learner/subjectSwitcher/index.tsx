@@ -1,4 +1,4 @@
-import Select, { type StylesConfig } from "react-select";
+import Select, { components, type StylesConfig, type SingleValueProps } from "react-select";
 import type { SubjectListItem } from "../types";
 
 interface Option {
@@ -9,13 +9,24 @@ interface Option {
 interface Props {
   subjectList: SubjectListItem[];
   selectedSubjectId: string | null;
+  chapterCount: number;
   onChange: (subjectId: string) => void;
 }
+
+// Cheap per-subject icon so the card has something to anchor on, in the
+// same spirit as the emoji already used elsewhere in this app instead of
+// pulling in an icon set just for this.
+const SUBJECT_ICONS = ["💻", "📘", "🧪", "📐", "🌐", "📊", "🎨", "🧬"];
+const iconForSubject = (name: string) => {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
+  return SUBJECT_ICONS[Math.abs(hash) % SUBJECT_ICONS.length];
+};
 
 const selectStyles: StylesConfig<Option, false> = {
   control: (base, state) => ({
     ...base,
-    minWidth: 240,
+    minHeight: 58,
     borderRadius: 12,
     borderColor: state.isFocused ? "#4F46E5" : "#E2E8F0",
     boxShadow: state.isFocused ? "0 0 0 3px #EEF2FF" : "none",
@@ -33,13 +44,30 @@ const selectStyles: StylesConfig<Option, false> = {
     fontWeight: state.isSelected ? 700 : 500,
     cursor: "pointer",
   }),
-  singleValue: (base) => ({ ...base, fontWeight: 700, color: "#1E293B" }),
+  singleValue: (base) => ({ ...base, width: "100%" }),
   menu: (base) => ({ ...base, borderRadius: 12, overflow: "hidden", zIndex: 50 }),
 };
+
+function SingleValue({ data, chapterCount, ...rest }: SingleValueProps<Option, false> & { chapterCount: number }) {
+  return (
+    <components.SingleValue data={data} {...rest}>
+      <span className="subject-value">
+        <span className="subject-value-icon">{iconForSubject(data.label)}</span>
+        <span className="subject-value-text">
+          <span className="subject-value-name">{data.label}</span>
+          <span className="subject-value-sub">
+            {chapterCount} {chapterCount === 1 ? "chapter" : "chapters"}
+          </span>
+        </span>
+      </span>
+    </components.SingleValue>
+  );
+}
 
 export default function SubjectSwitcher({
   subjectList,
   selectedSubjectId,
+  chapterCount,
   onChange,
 }: Props) {
   const options: Option[] = subjectList.map((s) => ({
@@ -50,7 +78,8 @@ export default function SubjectSwitcher({
   const currentOption = options.find((o) => o.value === selectedSubjectId) ?? null;
 
   return (
-    <div className="subject-switcher">
+    <div className="subject-switcher-card">
+      <span className="subject-eyebrow">Subject</span>
       <Select<Option, false>
         classNamePrefix="subject-select"
         styles={selectStyles}
@@ -58,6 +87,9 @@ export default function SubjectSwitcher({
         value={currentOption}
         isSearchable={false}
         onChange={(opt) => opt && onChange(opt.value)}
+        components={{
+          SingleValue: (props) => <SingleValue {...props} chapterCount={chapterCount} />,
+        }}
       />
     </div>
   );

@@ -175,6 +175,63 @@ $success: #10b981;
   }
 }
 
+.subject-switcher-card {
+  width: 100%;
+  flex-shrink: 0;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: 16px;
+  padding: 0.9rem 1.1rem 1.1rem;
+}
+
+.subject-eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $text-muted;
+  margin-bottom: 0.5rem;
+}
+
+.subject-value {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.subject-value-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: $primary-light;
+  font-size: 1.05rem;
+}
+
+.subject-value-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.subject-value-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: $text;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subject-value-sub {
+  font-size: 0.72rem;
+  color: $text-muted;
+}
+
 // ============================================================
 // THREE COLUMN GRID
 // ============================================================
@@ -296,11 +353,29 @@ $success: #10b981;
   padding: 1.1rem;
 }
 
+.sidebar-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
 .sidebar-heading {
   font-size: 0.95rem;
   font-weight: 800;
   color: $text;
-  margin-bottom: 0.85rem;
+}
+
+.sidebar-progress-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: $text-muted;
+  white-space: nowrap;
+}
+
+.sidebar-progress-track {
+  margin-bottom: 1rem;
 }
 
 .chapter-list {
@@ -310,101 +385,70 @@ $success: #10b981;
 }
 
 .chapter-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
   border: 1px solid $border;
   border-radius: 12px;
-  overflow: hidden;
+  background: $white;
+  padding: 0.65rem 0.8rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover {
+    border-color: $primary;
+  }
 
   &.active {
     border-color: $primary;
+    background: $primary-light;
+  }
+
+  &.completed .chapter-item-number {
+    background: $success;
+    color: $white;
   }
 }
 
-.chapter-head {
-  width: 100%;
+.chapter-item-number {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   background: $bg;
-  border: none;
-  padding: 0.65rem 0.8rem;
+  color: $text-muted;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.chapter-item.active .chapter-item-number {
+  background: $primary;
+  color: $white;
+}
+
+.chapter-item-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.chapter-item-title {
   font-size: 0.85rem;
   font-weight: 700;
   color: $text;
-  cursor: pointer;
-  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.chapter-caret {
-  font-size: 0.7rem;
-  color: $text-muted;
-  transition: transform 0.15s;
-
-  &.open {
-    transform: rotate(90deg);
-  }
-}
-
-.chapter-title {
-  flex: 1;
-}
-
-.chapter-count {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: $primary;
-  background: $primary-light;
-  border-radius: 20px;
-  padding: 0.1rem 0.45rem;
-}
-
-.topic-list {
-  display: flex;
-  flex-direction: column;
-  padding: 0.3rem;
-}
-
-.topic-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: none;
-  border: none;
-  border-radius: 8px;
-  padding: 0.55rem 0.6rem;
-  font-size: 0.8rem;
-  color: $text-muted;
-  cursor: pointer;
-  text-align: left;
-
-  &:hover {
-    background: $bg;
-  }
-
-  &.active {
-    background: $primary-light;
-    color: $primary;
-    font-weight: 700;
-
-    .topic-dot {
-      background: $primary;
-    }
-  }
-}
-
-.topic-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: $border;
-  flex-shrink: 0;
-}
-
-.topic-name {
-  flex: 1;
-}
-
-.topic-duration {
-  font-size: 0.68rem;
+.chapter-item-meta {
+  font-size: 0.72rem;
   color: $text-muted;
 }
 
@@ -425,14 +469,152 @@ $success: #10b981;
   margin-bottom: 1rem;
 }
 
+// ---- Chapter header: breadcrumb / title / desc / save ----
+.chapter-view-head {
+  margin-bottom: 1.1rem;
+}
+
+.chapter-breadcrumb {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $text-muted;
+  margin: 0 0 0.5rem;
+}
+
+.breadcrumb-sep {
+  margin: 0 0.4rem;
+  color: #cbd5e1;
+}
+
+.chapter-view-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.chapter-view-heading {
+  min-width: 0;
+}
+
+.chapter-view-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: $text;
+  letter-spacing: -0.3px;
+  margin: 0;
+}
+
+.chapter-view-desc {
+  font-size: 0.85rem;
+  color: $text-muted;
+  margin: 0.3rem 0 0;
+}
+
+.chapter-save-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid $border;
+  background: $white;
+  color: $text-muted;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+
+  &:hover {
+    border-color: $primary;
+    color: $primary;
+  }
+
+  &.saved {
+    border-color: $primary;
+    color: $primary;
+    background: $primary-light;
+  }
+}
+
+.chapter-save-icon {
+  font-size: 0.95rem;
+}
+
+// ---- Previous / mark complete & next ----
+.chapter-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid $border;
+}
+
+.chapter-nav-btn {
+  border: 1px solid $border;
+  background: $white;
+  color: $text;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+
+  &:hover:not(:disabled) {
+    border-color: $primary;
+    color: $primary;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.chapter-complete-btn {
+  border: none;
+  background: $primary;
+  color: $white;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.6rem 1.3rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover:not(:disabled) {
+    background: darken($primary, 8%);
+  }
+
+  &:disabled {
+    background: rgba($success, 0.15);
+    color: $success;
+    cursor: default;
+  }
+}
+
 .chapter-content-list,
 .chapter-assignment-list {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 0.9rem;
 }
 
-.chapter-content-item,
+.chapter-content-item {
+  border: 1px solid $border;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  transition: border-color 0.15s;
+
+  &.open {
+    border-color: $primary;
+  }
+}
+
 .chapter-assignment-item {
   padding-bottom: 1.1rem;
   border-bottom: 1px solid $border;
@@ -463,7 +645,22 @@ $success: #10b981;
   text-align: left;
 }
 
+.chapter-content-number {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: $primary-light;
+  color: $primary;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
 .chapter-content-title {
+  flex: 1;
   font-size: 0.95rem;
   font-weight: 700;
   color: $text;
@@ -996,6 +1193,101 @@ $success: #10b981;
   stroke-linejoin: round;
 }
 
+// ---- "Live Now" gradient card ----
+.live-now-card {
+  padding: 1.1rem 1.2rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: $white;
+}
+
+.live-now-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+  padding: 0.2rem 0.65rem;
+
+  @keyframes live-dot-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
+  animation: live-dot-pulse 1.6s ease-in-out infinite;
+}
+
+.live-now-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  margin: 0.6rem 0 0.2rem;
+}
+
+.live-now-meta {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0 0 0.9rem;
+}
+
+.live-now-join-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: $white;
+  color: $primary;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: transform 0.12s;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.live-upcoming-head {
+  margin-top: 1rem;
+}
+
+.live-upcoming-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.live-upcoming-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+}
+
+.live-upcoming-title {
+  color: $text;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-upcoming-time {
+  flex-shrink: 0;
+  color: $text-muted;
+  font-size: 0.74rem;
+}
+
 .live-now-pill,
 .upcoming-pill {
   display: inline-block;
@@ -1134,6 +1426,31 @@ $success: #10b981;
   margin-top: 0.3rem;
 }
 
+.assignment-due-badge {
+  flex-shrink: 0;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: 20px;
+  padding: 0.1rem 0.5rem;
+  white-space: nowrap;
+
+  &.today,
+  &.overdue {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  &.soon {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  &.later {
+    background: $primary-light;
+    color: $primary;
+  }
+}
+
 .assignment-item-bottom,
 .notice-bottom {
   display: flex;
@@ -1171,6 +1488,60 @@ $success: #10b981;
 
   &:hover {
     text-decoration: underline;
+  }
+}
+
+.progress-summary {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.progress-donut {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+}
+
+.progress-donut-track {
+  fill: none;
+  stroke: $bg;
+  stroke-width: 9;
+}
+
+.progress-donut-fill {
+  fill: none;
+  stroke: $primary;
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s ease;
+}
+
+.progress-donut-text {
+  font-size: 1.05rem;
+  font-weight: 800;
+  fill: $text;
+}
+
+.progress-stat-list {
+  list-style: none;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.78rem;
+    color: $text-muted;
+  }
+
+  strong {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: $text;
   }
 }
 
