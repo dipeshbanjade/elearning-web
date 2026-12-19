@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,6 +8,7 @@ import {
   Video,
   type LucideIcon,
 } from "lucide-react";
+import { useHorizontalScroll } from "../hooks/useHorizontalScroll";
 
 export type ContentTab =
   | "content"
@@ -34,40 +34,13 @@ const TABS: { id: ContentTab; icon: LucideIcon; label: string }[] = [
   { id: "important", icon: Star, label: "Important Qs" },
 ];
 
-// How far one arrow click scrolls the strip, in pixels.
-const SCROLL_STEP = 160;
-
 export default function ContentTabs({ activeTab, onChange }: Props) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-
-    const updateArrows = () => {
-      setCanScrollLeft(el.scrollLeft > 2);
-      setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
-    };
-
-    updateArrows();
-    el.addEventListener("scroll", updateArrows, { passive: true });
-    const observer = new ResizeObserver(updateArrows);
-    observer.observe(el);
-
-    return () => {
-      el.removeEventListener("scroll", updateArrows);
-      observer.disconnect();
-    };
-  }, []);
-
-  const scrollByStep = (direction: 1 | -1) => {
-    scrollerRef.current?.scrollBy({
-      left: direction * SCROLL_STEP,
-      behavior: "smooth",
-    });
-  };
+  const {
+    ref: scrollerRef,
+    canScrollLeft,
+    canScrollRight,
+    scrollByStep,
+  } = useHorizontalScroll<HTMLDivElement>();
 
   return (
     <div className="content-tabs-wrap">

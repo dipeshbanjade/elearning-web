@@ -1,16 +1,8 @@
 import type { ChapterVideoItem } from "../types";
+import { getYoutubeEmbedUrl } from "../youtubeUtils";
 
 interface Props {
   video: ChapterVideoItem;
-}
-
-// Matches youtube.com/watch?v=ID, youtu.be/ID, youtube.com/embed/ID and
-// youtube.com/shorts/ID, pulling out just the 11-character video id.
-function getYoutubeEmbedUrl(url: string): string | null {
-  const match = url.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
-  );
-  return match ? `https://www.youtube.com/embed/${match[1]}` : null;
 }
 
 export default function VideoPlayer({ video }: Props) {
