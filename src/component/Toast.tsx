@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { Check, X, AlertCircle } from "lucide-react";
 
 type ToastType = "success" | "error";
 
@@ -27,7 +28,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {toast && (
         <div className={`app-toast app-toast-${toast.type}`} role="status">
           <span className="app-toast-icon" aria-hidden="true">
-            {toast.type === "success" ? "✓" : "!"}
+            {toast.type === "success" ? (
+              <Check size={13} />
+            ) : (
+              <AlertCircle size={13} />
+            )}
           </span>
           <span>{toast.message}</span>
           <button
@@ -36,7 +41,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             onClick={() => setToast(null)}
             aria-label="Close notification"
           >
-            &times;
+            <X size={15} />
           </button>
         </div>
       )}

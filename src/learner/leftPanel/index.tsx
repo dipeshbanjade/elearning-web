@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import type { Chapter, SubjectListItem } from "../types";
 import SubjectSwitcher from "../subjectSwitcher";
 import ChapterSidebar from "../chapterSidebar";
@@ -34,7 +35,7 @@ export default function LeftPanel({
           onClick={onCloseMobile}
           aria-label="Close menu"
         >
-          ✕
+          <X size={16} />
         </button>
       </div>
 

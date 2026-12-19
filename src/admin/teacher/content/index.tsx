@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import type { ChangeEvent, DragEvent, SubmitEvent } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { Folder, Pencil } from "lucide-react";
 import { checkValidation } from "../../superadmin/validation";
 import { getErrorMessage } from "../../../helper/helper";
 import superAdminRoute from "../../superadmin/superAdminRoute";
@@ -395,9 +396,11 @@ function TeacherContentBody({
                 handleEdit(chapter);
               }}
             >
-              ✏️
+              <Pencil size={13} />
             </button>
-            <span className="tag-folder-icon">📁</span>
+            <span className="tag-folder-icon">
+              <Folder size={14} />
+            </span>
             <span>{chapter.chapterTitle}</span>
             {chapter.chapterDesc && (
               <span className="tag-folder-unit">{chapter.chapterDesc}</span>

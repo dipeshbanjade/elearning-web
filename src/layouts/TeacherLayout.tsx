@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, Outlet, useNavigate } from "react-router-dom";
+import { LogOut } from "lucide-react";
 import LoginApi from "../api/login";
 import { getStoredUser, clearStoredUser } from "../helper/helper";
 import Loading from "../helper/Loading";
@@ -103,7 +104,9 @@ export default function TeacherLayout() {
 
               <div className="dd-menu">
                 <button className="dd-item danger" onClick={handleLogout}>
-                  <span className="dd-icon">🚪</span>
+                  <span className="dd-icon">
+                    <LogOut size={15} />
+                  </span>
                   Logout
                 </button>
               </div>

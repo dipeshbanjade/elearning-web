@@ -1,5 +1,14 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import {
+  BookOpen,
+  ChevronLeft,
+  ClipboardList,
+  FileText,
+  Pencil,
+  Star,
+  Video as VideoIcon,
+} from "lucide-react";
 import teacherRoute, { type ChapterDetail } from "../teacherRoute";
 import Loading from "../../../helper/Loading";
 import ContentBody from "./contentBody";
@@ -70,7 +79,7 @@ function ChapterContentBody({ chapterId }: { chapterId: string }) {
         className="btn btn-outline-secondary btn-sm mb-3"
         onClick={() => navigate(-1)}
       >
-        ‹ Back to chapters
+        <ChevronLeft size={14} /> Back to chapters
       </button>
 
       <div className="chapter-detail-panel">
@@ -83,7 +92,9 @@ function ChapterContentBody({ chapterId }: { chapterId: string }) {
               className={`nav-link ${activeTab === "content" ? "active" : ""}`}
               onClick={() => setActiveTab("content")}
             >
-              <span className="chapter-tab-icon">📁</span>
+              <span className="chapter-tab-icon">
+                <FileText size={14} />
+              </span>
               Content
             </button>
           </li>
@@ -93,7 +104,9 @@ function ChapterContentBody({ chapterId }: { chapterId: string }) {
               className={`nav-link ${activeTab === "video" ? "active" : ""}`}
               onClick={() => setActiveTab("video")}
             >
-              <span className="chapter-tab-icon">📁</span>
+              <span className="chapter-tab-icon">
+                <VideoIcon size={14} />
+              </span>
               Video
             </button>
           </li>
@@ -103,7 +116,9 @@ function ChapterContentBody({ chapterId }: { chapterId: string }) {
               className={`nav-link ${activeTab === "pdf" ? "active" : ""}`}
               onClick={() => setActiveTab("pdf")}
             >
-              <span className="chapter-tab-icon">📁</span>
+              <span className="chapter-tab-icon">
+                <BookOpen size={14} />
+              </span>
               PDF / Book
             </button>
           </li>
@@ -113,7 +128,9 @@ function ChapterContentBody({ chapterId }: { chapterId: string }) {
               className={`nav-link ${activeTab === "practice" ? "active" : ""}`}
               onClick={() => setActiveTab("practice")}
             >
-              <span className="chapter-tab-icon">📁</span>
+              <span className="chapter-tab-icon">
+                <Pencil size={14} />
+              </span>
               Practice Question
             </button>
           </li>
@@ -123,7 +140,9 @@ function ChapterContentBody({ chapterId }: { chapterId: string }) {
               className={`nav-link ${activeTab === "assignment" ? "active" : ""}`}
               onClick={() => setActiveTab("assignment")}
             >
-              <span className="chapter-tab-icon">📁</span>
+              <span className="chapter-tab-icon">
+                <ClipboardList size={14} />
+              </span>
               Assignment
             </button>
           </li>
@@ -133,7 +152,9 @@ function ChapterContentBody({ chapterId }: { chapterId: string }) {
               className={`nav-link ${activeTab === "important" ? "active" : ""}`}
               onClick={() => setActiveTab("important")}
             >
-              <span className="chapter-tab-icon">📁</span>
+              <span className="chapter-tab-icon">
+                <Star size={14} />
+              </span>
               Important Question
             </button>
           </li>

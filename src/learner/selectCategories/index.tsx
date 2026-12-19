@@ -1,17 +1,29 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  BookOpen,
+  Globe,
+  Landmark,
+  Laptop,
+  Library,
+  Microscope,
+  Music,
+  Palette,
+  Ruler,
+  type LucideIcon,
+} from "lucide-react";
 import LoginApi from "../../api/login";
 import { getStoredUser } from "../../helper/helper";
 
-const SUBCATEGORY_ICONS: Record<string, string> = {
-  Mathematics: "📐",
-  Science: "🔬",
-  English: "📖",
-  History: "🏛️",
-  "Computer Science": "💻",
-  Art: "🎨",
-  Music: "🎵",
-  Geography: "🌍",
+const SUBCATEGORY_ICONS: Record<string, LucideIcon> = {
+  Mathematics: Ruler,
+  Science: Microscope,
+  English: BookOpen,
+  History: Landmark,
+  "Computer Science": Laptop,
+  Art: Palette,
+  Music: Music,
+  Geography: Globe,
 };
 
 type SubCategory = { id: string; name: string; categoryId: string };
@@ -71,19 +83,22 @@ export default function SelectCategories() {
           <p className="subject-empty">No subjects found for your category.</p>
         )}
 
-        {subcategories.map((sub) => (
-          <button
-            key={sub.id}
-            className={`subject-btn ${selectedSubcategoryId === sub.id ? "selected" : ""}`}
-            onClick={() => setSelectedSubcategoryId(sub.id)}
-            disabled={saving}
-          >
-            <span className="btn-icon">
-              {SUBCATEGORY_ICONS[sub.name] ?? "📚"}
-            </span>
-            {sub.name}
-          </button>
-        ))}
+        {subcategories.map((sub) => {
+          const Icon = SUBCATEGORY_ICONS[sub.name] ?? Library;
+          return (
+            <button
+              key={sub.id}
+              className={`subject-btn ${selectedSubcategoryId === sub.id ? "selected" : ""}`}
+              onClick={() => setSelectedSubcategoryId(sub.id)}
+              disabled={saving}
+            >
+              <span className="btn-icon">
+                <Icon size={32} />
+              </span>
+              {sub.name}
+            </button>
+          );
+        })}
       </div>
 
       {!loading && subcategories.length > 0 && (

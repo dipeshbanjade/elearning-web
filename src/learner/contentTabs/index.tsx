@@ -1,3 +1,16 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  FileText,
+  Pencil,
+  Star,
+  Video,
+  type LucideIcon,
+} from "lucide-react";
+
 export type ContentTab =
   | "content"
   | "video"
@@ -11,51 +24,88 @@ interface Props {
   onChange: (tab: ContentTab) => void;
 }
 
+const TABS: { id: ContentTab; icon: LucideIcon; label: string }[] = [
+  { id: "content", icon: FileText, label: "Content" },
+  { id: "video", icon: Video, label: "Video" },
+  { id: "pdf", icon: BookOpen, label: "Book" },
+  { id: "practice", icon: Pencil, label: "Practice" },
+  { id: "assignment", icon: ClipboardList, label: "Assignment" },
+  { id: "important", icon: Star, label: "Important Qs" },
+];
+
+// How far one arrow click scrolls the strip, in pixels.
+const SCROLL_STEP = 160;
+
 export default function ContentTabs({ activeTab, onChange }: Props) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+
+    const updateArrows = () => {
+      setCanScrollLeft(el.scrollLeft > 2);
+      setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    };
+
+    updateArrows();
+    el.addEventListener("scroll", updateArrows, { passive: true });
+    const observer = new ResizeObserver(updateArrows);
+    observer.observe(el);
+
+    return () => {
+      el.removeEventListener("scroll", updateArrows);
+      observer.disconnect();
+    };
+  }, []);
+
+  const scrollByStep = (direction: 1 | -1) => {
+    scrollerRef.current?.scrollBy({
+      left: direction * SCROLL_STEP,
+      behavior: "smooth",
+    });
+  };
+
   return (
-    <div className="content-tabs">
-      <button
-        className={`content-tab ${activeTab === "content" ? "active" : ""}`}
-        onClick={() => onChange("content")}
-      >
-        <span className="content-tab-icon">📄</span>
-        Content
-      </button>
-      <button
-        className={`content-tab ${activeTab === "video" ? "active" : ""}`}
-        onClick={() => onChange("video")}
-      >
-        <span className="content-tab-icon">🎬</span>
-        Video
-      </button>
-      <button
-        className={`content-tab ${activeTab === "pdf" ? "active" : ""}`}
-        onClick={() => onChange("pdf")}
-      >
-        <span className="content-tab-icon">📘</span>
-        Book
-      </button>
-      <button
-        className={`content-tab ${activeTab === "practice" ? "active" : ""}`}
-        onClick={() => onChange("practice")}
-      >
-        <span className="content-tab-icon">✍️</span>
-        Practice
-      </button>
-      <button
-        className={`content-tab ${activeTab === "assignment" ? "active" : ""}`}
-        onClick={() => onChange("assignment")}
-      >
-        <span className="content-tab-icon">📝</span>
-        Assignment
-      </button>
-      <button
-        className={`content-tab ${activeTab === "important" ? "active" : ""}`}
-        onClick={() => onChange("important")}
-      >
-        <span className="content-tab-icon">⭐</span>
-        Important Qs
-      </button>
+    <div className="content-tabs-wrap">
+      {canScrollLeft && (
+        <button
+          type="button"
+          className="content-tabs-arrow content-tabs-arrow--left"
+          onClick={() => scrollByStep(-1)}
+          aria-label="Scroll tabs left"
+        >
+          <ChevronLeft size={16} />
+        </button>
+      )}
+
+      <div className="content-tabs" ref={scrollerRef}>
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            className={`content-tab ${activeTab === tab.id ? "active" : ""}`}
+            onClick={() => onChange(tab.id)}
+          >
+            <span className="content-tab-icon">
+              <tab.icon size={15} />
+            </span>
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {canScrollRight && (
+        <button
+          type="button"
+          className="content-tabs-arrow content-tabs-arrow--right"
+          onClick={() => scrollByStep(1)}
+          aria-label="Scroll tabs right"
+        >
+          <ChevronRight size={16} />
+        </button>
+      )}
     </div>
   );
 }

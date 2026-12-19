@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { Menu } from "lucide-react";
 import { mockProgress } from "../data/mockDashboard";
 import LeftPanel from "./leftPanel";
 import MiddlePanel from "./middlePanel";
 import RightPanel from "./rightPanel";
 import type { MiddleView } from "./middleView";
+import type { ContentTab } from "./contentTabs";
 import learnerApi from "../api/learner";
 import { getStoredUser } from "../helper/helper";
 import Loading from "../helper/Loading";
@@ -15,6 +17,15 @@ import type {
   SubjectListItem,
 } from "./types";
 import ChangePassword from "./changePassword";
+import { useSearchItems, type SearchResultItem } from "../context/SearchContext";
+
+// Rich-text fields (question/answer HTML saved from the editor) need their
+// tags stripped before they're usable as a plain-text search label.
+const stripHtml = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 // Chapter-completion isn't tracked by the backend yet — kept client-side
 // per browser so the "N of M done" sidebar progress and the "Mark
@@ -165,8 +176,8 @@ export default function Dashboard() {
     }
   };
 
-  const handleSelectChapter = (chapterId: string) => {
-    setView({ kind: "chapter", chapterId });
+  const handleSelectChapter = (chapterId: string, tab?: ContentTab) => {
+    setView({ kind: "chapter", chapterId, tab });
     setLastChapterId(chapterId);
     setSidebarOpen(false);
   };
@@ -187,6 +198,71 @@ export default function Dashboard() {
     }
   };
 
+  const subjectName =
+    subjectList.find((s) => s.id === selectedSubjectId)?.name ?? "";
+
+  // Feeds the top-nav search box — subjects, chapters, and the content
+  // items/important-questions within whichever chapters are loaded.
+  const searchItems = useMemo<SearchResultItem[]>(() => {
+    const items: SearchResultItem[] = [];
+
+    subjectList.forEach((subject) => {
+      items.push({
+        id: `subject-${subject.id}`,
+        type: "subject",
+        label: subject.name,
+        subtitle: "Subject",
+        action: () => handleSubjectChange(subject.id),
+      });
+    });
+
+    chapters.forEach((chapter) => {
+      items.push({
+        id: `chapter-${chapter.id}`,
+        type: "chapter",
+        label: chapter.chapterTitle,
+        subtitle: subjectName || "Chapter",
+        action: () => handleSelectChapter(chapter.id),
+      });
+
+      chapter.chapterContent.forEach((contentItem) => {
+        if (!contentItem.title) return;
+        items.push({
+          id: `content-${contentItem.id}`,
+          type: "question",
+          label: contentItem.title,
+          subtitle: `${chapter.chapterTitle} · Content`,
+          action: () => handleSelectChapter(chapter.id, "content"),
+        });
+      });
+
+      chapter.chapterImportantQuestion.forEach((question) => {
+        const label = stripHtml(question.question);
+        if (!label) return;
+        items.push({
+          id: `important-${question.id}`,
+          type: "question",
+          label,
+          subtitle: `${chapter.chapterTitle} · Important Qs`,
+          action: () => handleSelectChapter(chapter.id, "important"),
+        });
+      });
+    });
+
+    return items;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subjectList, chapters, subjectName]);
+
+  const { setSearchItems } = useSearchItems();
+
+  useEffect(() => {
+    setSearchItems(searchItems);
+  }, [searchItems, setSearchItems]);
+
+  // Only clear on true unmount — otherwise this would run between every
+  // dependency change above and briefly blank the search results.
+  useEffect(() => () => setSearchItems([]), [setSearchItems]);
+
   if (initLoading) return <Loading />;
 
   if (initError) {
@@ -196,9 +272,6 @@ export default function Dashboard() {
       </div>
     );
   }
-
-  const subjectName =
-    subjectList.find((s) => s.id === selectedSubjectId)?.name ?? "";
 
   // Every assignment across the subject's chapters, tagged with which
   // chapter it belongs to — used for both the full assignment list and the
@@ -221,7 +294,10 @@ export default function Dashboard() {
         className="mobile-sidebar-toggle"
         onClick={() => setSidebarOpen(true)}
       >
-        <span className="mobile-toggle-icon">☰</span> Chapters
+        <span className="mobile-toggle-icon">
+          <Menu size={16} />
+        </span>
+        Chapters
       </button>
 
       <div className="dashboard-grid">

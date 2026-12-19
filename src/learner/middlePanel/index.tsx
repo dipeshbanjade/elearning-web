@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import { mockProgress } from "../../data/mockDashboard";
 import type { Notice } from "../../data/mockDashboard";
 import type { MiddleView } from "../middleView";
@@ -35,12 +36,6 @@ export default function MiddlePanel({
   onClose,
   notices,
 }: Props) {
-  // Not persisted — a bookmark/save feature doesn't exist yet, this is
-  // just a visual toggle for the current session.
-  const [savedChapterIds, setSavedChapterIds] = useState<Set<string>>(
-    new Set(),
-  );
-
   let body: ReactNode = null;
 
   if (view.kind === "chapter") {
@@ -50,17 +45,6 @@ export default function MiddlePanel({
     const prevChapter = chapters[resolvedIndex - 1];
     const nextChapter = chapters[resolvedIndex + 1];
     const isCompleted = chapter ? completedChapterIds.has(chapter.id) : false;
-    const isSaved = chapter ? savedChapterIds.has(chapter.id) : false;
-
-    const toggleSaved = () => {
-      if (!chapter) return;
-      setSavedChapterIds((prev) => {
-        const next = new Set(prev);
-        if (next.has(chapter.id)) next.delete(chapter.id);
-        else next.add(chapter.id);
-        return next;
-      });
-    };
 
     body = (
       <>
@@ -71,25 +55,20 @@ export default function MiddlePanel({
               <span className="breadcrumb-sep">›</span>
               Chapter {resolvedIndex + 1}
             </p>
-            <div className="chapter-view-top">
-              <div className="chapter-view-heading">
-                <h2 className="chapter-view-title">{chapter.chapterTitle}</h2>
-                {chapter.chapterDesc && (
-                  <p className="chapter-view-desc">{chapter.chapterDesc}</p>
-                )}
-              </div>
-              <button
-                className={`chapter-save-btn ${isSaved ? "saved" : ""}`}
-                onClick={toggleSaved}
-              >
-                <span className="chapter-save-icon">{isSaved ? "★" : "☆"}</span>
-                Save
-              </button>
+            <div className="chapter-view-heading">
+              <h2 className="chapter-view-title">{chapter.chapterTitle}</h2>
+              {chapter.chapterDesc && (
+                <p className="chapter-view-desc">{chapter.chapterDesc}</p>
+              )}
             </div>
           </div>
         )}
 
-        <ContentPanel key={chapter?.id} chapter={chapter} />
+        <ContentPanel
+          key={`${chapter?.id}-${view.tab ?? "content"}`}
+          chapter={chapter}
+          initialTab={view.tab}
+        />
 
         {chapter && (
           <div className="chapter-nav-row">
@@ -101,18 +80,24 @@ export default function MiddlePanel({
                 onNavigate({ kind: "chapter", chapterId: prevChapter.id })
               }
             >
-              ← Previous
+              <ArrowLeft size={14} /> Previous
             </button>
             <button
               className="chapter-complete-btn"
               disabled={isCompleted}
               onClick={() => onMarkComplete(chapter.id, nextChapter?.id)}
             >
-              {isCompleted
-                ? "✓ Completed"
-                : nextChapter
-                  ? "Mark complete & next →"
-                  : "Mark complete"}
+              {isCompleted ? (
+                <>
+                  <Check size={14} /> Completed
+                </>
+              ) : nextChapter ? (
+                <>
+                  Mark complete & next <ArrowRight size={14} />
+                </>
+              ) : (
+                "Mark complete"
+              )}
             </button>
           </div>
         )}
@@ -161,7 +146,10 @@ export default function MiddlePanel({
     <section className="content-panel">
       {view.kind !== "chapter" && (
         <button className="middle-close-btn" onClick={onClose}>
-          <span className="middle-close-icon">✕</span> Back to your lesson
+          <span className="middle-close-icon">
+            <X size={11} />
+          </span>
+          Back to your lesson
         </button>
       )}
       {body}

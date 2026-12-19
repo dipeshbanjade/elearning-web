@@ -1,18 +1,33 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  Globe,
+  Landmark,
+  Laptop,
+  Library,
+  Microscope,
+  Music,
+  Palette,
+  Ruler,
+  type LucideIcon,
+} from "lucide-react";
 import LoginApi from "../api/login";
 import { getStoredUser, setStoredUser } from "../helper/helper";
 import { useToast } from "../component/Toast";
 
-const SUBCATEGORY_ICONS: Record<string, string> = {
-  Mathematics: "📐",
-  Science: "🔬",
-  English: "📖",
-  History: "🏛️",
-  "Computer Science": "💻",
-  Art: "🎨",
-  Music: "🎵",
-  Geography: "🌍",
+const SUBCATEGORY_ICONS: Record<string, LucideIcon> = {
+  Mathematics: Ruler,
+  Science: Microscope,
+  English: BookOpen,
+  History: Landmark,
+  "Computer Science": Laptop,
+  Art: Palette,
+  Music: Music,
+  Geography: Globe,
 };
 
 type SubCategory = { id: string; name: string; categoryId: string };
@@ -169,19 +184,24 @@ export default function LoginStep() {
             </div>
 
             <div className="subject-grid">
-              {subcategories.map((sub) => (
-                <div
-                  key={sub.id}
-                  className={`subject-card ${selectedSubcategoryId === sub.id ? "selected" : ""}`}
-                  onClick={() => setSelectedSubcategoryId(sub.id)}
-                >
-                  <span className="subject-check">✓</span>
-                  <div className="subject-icon">
-                    {SUBCATEGORY_ICONS[sub.name] ?? "📚"}
+              {subcategories.map((sub) => {
+                const Icon = SUBCATEGORY_ICONS[sub.name] ?? Library;
+                return (
+                  <div
+                    key={sub.id}
+                    className={`subject-card ${selectedSubcategoryId === sub.id ? "selected" : ""}`}
+                    onClick={() => setSelectedSubcategoryId(sub.id)}
+                  >
+                    <span className="subject-check">
+                      <Check size={12} />
+                    </span>
+                    <div className="subject-icon">
+                      <Icon size={28} />
+                    </div>
+                    <div className="subject-name">{sub.name}</div>
                   </div>
-                  <div className="subject-name">{sub.name}</div>
-                </div>
-              ))}
+                );
+              })}
 
               {loading && (
                 <p
@@ -225,7 +245,9 @@ export default function LoginStep() {
               disabled={!selectedSubcategoryId || savingGrade}
             >
               {savingGrade ? "Saving…" : "Next"}{" "}
-              <span className="btn-arrow">→</span>
+              <span className="btn-arrow">
+                <ArrowRight size={14} />
+              </span>
             </button>
           </footer>
         </>
@@ -244,19 +266,24 @@ export default function LoginStep() {
             </div>
 
             <div className="subject-grid">
-              {subjects.map((subject) => (
-                <div
-                  key={subject.id}
-                  className={`subject-card ${selectedSubjectIds.includes(subject.id) ? "selected" : ""}`}
-                  onClick={() => toggleSubject(subject.id)}
-                >
-                  <span className="subject-check">✓</span>
-                  <div className="subject-icon">
-                    {SUBCATEGORY_ICONS[subject.name] ?? "📘"}
+              {subjects.map((subject) => {
+                const Icon = SUBCATEGORY_ICONS[subject.name] ?? BookOpen;
+                return (
+                  <div
+                    key={subject.id}
+                    className={`subject-card ${selectedSubjectIds.includes(subject.id) ? "selected" : ""}`}
+                    onClick={() => toggleSubject(subject.id)}
+                  >
+                    <span className="subject-check">
+                      <Check size={12} />
+                    </span>
+                    <div className="subject-icon">
+                      <Icon size={28} />
+                    </div>
+                    <div className="subject-name">{subject.name}</div>
                   </div>
-                  <div className="subject-name">{subject.name}</div>
-                </div>
-              ))}
+                );
+              })}
 
               {subjectsLoading && (
                 <p
@@ -291,7 +318,10 @@ export default function LoginStep() {
               onClick={() => setWizardStep(1)}
               disabled={savingSubjects}
             >
-              <span className="btn-arrow">←</span> Back
+              <span className="btn-arrow">
+                <ArrowLeft size={14} />
+              </span>{" "}
+              Back
             </button>
             <span className="step-footer-info">
               {selectedSubjectIds.length > 0
@@ -312,7 +342,9 @@ export default function LoginStep() {
                 : subjects.length === 0
                   ? "Skip for now"
                   : "Finish"}{" "}
-              <span className="btn-arrow">→</span>
+              <span className="btn-arrow">
+                <ArrowRight size={14} />
+              </span>
             </button>
           </footer>
         </>

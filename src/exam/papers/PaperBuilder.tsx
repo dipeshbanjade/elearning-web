@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Library, Printer } from "lucide-react";
 import templateApi from "../api/templateApi";
 import paperApi from "../api/paperApi";
 import type {
@@ -378,7 +379,7 @@ export default function ExamPaperBuilder() {
               className="btn btn-outline-primary btn-sm"
               onClick={() => navigate(`${basePath}/exam/papers/${paperId}/preview`)}
             >
-              🖨️ Preview / Print
+              <Printer size={14} /> Preview / Print
             </button>
           )}
         </div>
@@ -459,7 +460,7 @@ export default function ExamPaperBuilder() {
                       })
                     }
                   >
-                    📚 Pick from question bank
+                    <Library size={14} /> Pick from question bank
                   </button>
                 </div>
                 <RichTextEditor

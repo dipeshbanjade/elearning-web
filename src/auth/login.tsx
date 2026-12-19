@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AlertTriangle, Eye, EyeOff } from "lucide-react";
 import { checkEmail, checkPassword, setStoredUser } from "../helper/helper";
 import LoginApi from "../api/login";
 import companyProfileApi from "../api/companyProfileApi";
@@ -162,7 +163,10 @@ export default function Login() {
 
           {formError && (
             <div className="auth-form-error">
-              <span>⚠</span> {formError}
+              <span>
+                <AlertTriangle size={14} />
+              </span>{" "}
+              {formError}
             </div>
           )}
 
@@ -178,7 +182,9 @@ export default function Login() {
                 className={error.usernameErr ? "is-error" : ""}
               />
               {error.usernameErr && (
-                <span className="field-error">⚠ {error.usernameErr}</span>
+                <span className="field-error">
+                  <AlertTriangle size={12} /> {error.usernameErr}
+                </span>
               )}
             </div>
 
@@ -200,11 +206,13 @@ export default function Login() {
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   tabIndex={-1}
                 >
-                  {showPassword ? "🙈" : "👁"}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
               {error.passwordErr && (
-                <span className="field-error">⚠ {error.passwordErr}</span>
+                <span className="field-error">
+                  <AlertTriangle size={12} /> {error.passwordErr}
+                </span>
               )}
             </div>
 

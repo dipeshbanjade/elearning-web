@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { Eye, Undo2 } from "lucide-react";
 import {
   getImpersonatorUser,
   getStoredUser,
@@ -25,15 +26,16 @@ export default function ImpersonationBanner() {
   return (
     <div className="impersonation-banner">
       <span>
-        👀 Viewing as <strong>{current?.fullname ?? "this account"}</strong> —
-        signed in as {impersonator.fullname}
+        <Eye size={14} /> Viewing as{" "}
+        <strong>{current?.fullname ?? "this account"}</strong> — signed in as{" "}
+        {impersonator.fullname}
       </span>
       <button
         type="button"
         className="impersonation-banner-btn"
         onClick={handleReturn}
       >
-        ↩ Return to Superadmin
+        <Undo2 size={13} /> Return to Superadmin
       </button>
     </div>
   );

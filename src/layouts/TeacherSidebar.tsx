@@ -1,5 +1,16 @@
 import { useState, useEffect, useCallback } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import {
+  ClipboardList,
+  FileCheck2,
+  Folder,
+  GraduationCap,
+  Home,
+  Megaphone,
+  Minus,
+  Plus,
+  Video,
+} from "lucide-react";
 import superAdminRoute from "../admin/superadmin/superAdminRoute";
 
 interface Props {
@@ -77,7 +88,7 @@ export default function TeacherSidebar({ open, collapsed, onLinkClick }: Props) 
             className={linkClass}
             onClick={onLinkClick}
           >
-            🏠 Dashboard
+            <Home size={16} /> Dashboard
           </NavLink>
         </li>
 
@@ -87,8 +98,10 @@ export default function TeacherSidebar({ open, collapsed, onLinkClick }: Props) 
             className="btn admin-nav-link d-flex align-items-center text-start w-100"
             onClick={() => setSubCategoriesOpen((o) => !o)}
           >
-            📂 My Subjects
-            <span className="ms-auto">{subCategoriesOpen ? "−" : "+"}</span>
+            <Folder size={16} /> My Subjects
+            <span className="ms-auto">
+              {subCategoriesOpen ? <Minus size={14} /> : <Plus size={14} />}
+            </span>
           </button>
 
           {subCategoriesOpen && (
@@ -150,7 +163,7 @@ export default function TeacherSidebar({ open, collapsed, onLinkClick }: Props) 
             className={linkClass}
             onClick={onLinkClick}
           >
-            🎓 Learner
+            <GraduationCap size={16} /> Learner
           </NavLink>
         </li>
 
@@ -160,7 +173,7 @@ export default function TeacherSidebar({ open, collapsed, onLinkClick }: Props) 
             className={linkClass}
             onClick={onLinkClick}
           >
-            📢 Notice
+            <Megaphone size={16} /> Notice
           </NavLink>
         </li>
 
@@ -170,7 +183,7 @@ export default function TeacherSidebar({ open, collapsed, onLinkClick }: Props) 
             className={linkClass}
             onClick={onLinkClick}
           >
-            📝 Assignment
+            <ClipboardList size={16} /> Assignment
           </NavLink>
         </li>
 
@@ -180,7 +193,7 @@ export default function TeacherSidebar({ open, collapsed, onLinkClick }: Props) 
             className={linkClass}
             onClick={onLinkClick}
           >
-            🎥 Live Class
+            <Video size={16} /> Live Class
           </NavLink>
         </li>
 
@@ -190,8 +203,10 @@ export default function TeacherSidebar({ open, collapsed, onLinkClick }: Props) 
             className="btn admin-nav-link d-flex align-items-center text-start w-100"
             onClick={() => setExamOpen((o) => !o)}
           >
-            🧾 Exam
-            <span className="ms-auto">{examOpen ? "−" : "+"}</span>
+            <FileCheck2 size={16} /> Exam
+            <span className="ms-auto">
+              {examOpen ? <Minus size={14} /> : <Plus size={14} />}
+            </span>
           </button>
 
           {examOpen && (

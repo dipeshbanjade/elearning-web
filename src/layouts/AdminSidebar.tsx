@@ -1,5 +1,15 @@
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import {
+  BarChart3,
+  FileCheck2,
+  GraduationCap,
+  Home,
+  Megaphone,
+  Minus,
+  Plus,
+  Settings,
+} from "lucide-react";
 
 interface Props {
   open: boolean;
@@ -29,7 +39,7 @@ export default function AdminSidebar({ open, collapsed, onLinkClick }: Props) {
       <ul className="nav flex-column p-3">
         <li className="nav-item">
           <NavLink to="/admin" end className={linkClass} onClick={onLinkClick}>
-            🏠 Dashboard
+            <Home size={16} /> Dashboard
           </NavLink>
         </li>
 
@@ -39,8 +49,10 @@ export default function AdminSidebar({ open, collapsed, onLinkClick }: Props) {
             className="btn admin-nav-link d-flex align-items-center text-start w-100"
             onClick={() => setSettingOpen((o) => !o)}
           >
-            ⚙️ Setting
-            <span className="ms-auto">{settingOpen ? "−" : "+"}</span>
+            <Settings size={16} /> Setting
+            <span className="ms-auto">
+              {settingOpen ? <Minus size={14} /> : <Plus size={14} />}
+            </span>
           </button>
 
           {settingOpen && (
@@ -101,8 +113,10 @@ export default function AdminSidebar({ open, collapsed, onLinkClick }: Props) {
             className="btn admin-nav-link d-flex align-items-center text-start w-100"
             onClick={() => setTeacherOpen((o) => !o)}
           >
-            🎓 Teacher
-            <span className="ms-auto">{teacherOpen ? "−" : "+"}</span>
+            <GraduationCap size={16} /> Teacher
+            <span className="ms-auto">
+              {teacherOpen ? <Minus size={14} /> : <Plus size={14} />}
+            </span>
           </button>
 
           {teacherOpen && (
@@ -135,8 +149,10 @@ export default function AdminSidebar({ open, collapsed, onLinkClick }: Props) {
             className="btn admin-nav-link d-flex align-items-center text-start w-100"
             onClick={() => setExamOpen((o) => !o)}
           >
-            🧾 Exam
-            <span className="ms-auto">{examOpen ? "−" : "+"}</span>
+            <FileCheck2 size={16} /> Exam
+            <span className="ms-auto">
+              {examOpen ? <Minus size={14} /> : <Plus size={14} />}
+            </span>
           </button>
 
           {examOpen && (
@@ -169,7 +185,7 @@ export default function AdminSidebar({ open, collapsed, onLinkClick }: Props) {
             className={linkClass}
             onClick={onLinkClick}
           >
-            🎓 Learner
+            <GraduationCap size={16} /> Learner
           </NavLink>
         </li>
         <li className="nav-item">
@@ -178,7 +194,7 @@ export default function AdminSidebar({ open, collapsed, onLinkClick }: Props) {
             className={linkClass}
             onClick={onLinkClick}
           >
-            📊 Report
+            <BarChart3 size={16} /> Report
           </NavLink>
         </li>
         <li className="nav-item">
@@ -187,7 +203,7 @@ export default function AdminSidebar({ open, collapsed, onLinkClick }: Props) {
             className={linkClass}
             onClick={onLinkClick}
           >
-            📢 Notice
+            <Megaphone size={16} /> Notice
           </NavLink>
         </li>
       </ul>

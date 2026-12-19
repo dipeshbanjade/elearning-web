@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import type { Chapter } from "../types";
 
 interface Props {
@@ -23,7 +24,7 @@ export default function ChapterItem({
       onClick={onSelect}
     >
       <span className="chapter-item-number">
-        {isCompleted ? "✓" : index + 1}
+        {isCompleted ? <Check size={13} /> : index + 1}
       </span>
       <span className="chapter-item-text">
         <span className="chapter-item-title">{chapter.chapterTitle}</span>

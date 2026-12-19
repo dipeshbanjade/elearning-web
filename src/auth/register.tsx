@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AlertTriangle, Eye, EyeOff } from "lucide-react";
 import {
   checkEmail,
   checkPassword,
@@ -177,15 +178,21 @@ export default function Register() {
 
           {registrationOpen === false ? (
             <div className="auth-form-error">
-              <span>⚠</span> Registration is currently closed. Please contact
-              your school administrator, or <a href="/">sign in</a> if you
-              already have an account.
+              <span>
+                <AlertTriangle size={14} />
+              </span>{" "}
+              Registration is currently closed. Please contact your school
+              administrator, or <a href="/">sign in</a> if you already have an
+              account.
             </div>
           ) : (
             <>
               {formError && (
                 <div className="auth-form-error">
-                  <span>⚠</span> {formError}
+                  <span>
+                    <AlertTriangle size={14} />
+                  </span>{" "}
+                  {formError}
                 </div>
               )}
 
@@ -201,7 +208,9 @@ export default function Register() {
                     className={error.fullnameErr ? "is-error" : ""}
                   />
                   {error.fullnameErr && (
-                    <span className="field-error">⚠ {error.fullnameErr}</span>
+                    <span className="field-error">
+                      <AlertTriangle size={12} /> {error.fullnameErr}
+                    </span>
                   )}
                 </div>
 
@@ -216,7 +225,9 @@ export default function Register() {
                     className={error.usernameErr ? "is-error" : ""}
                   />
                   {error.usernameErr && (
-                    <span className="field-error">⚠ {error.usernameErr}</span>
+                    <span className="field-error">
+                      <AlertTriangle size={12} /> {error.usernameErr}
+                    </span>
                   )}
                 </div>
 
@@ -241,11 +252,13 @@ export default function Register() {
                         }
                         tabIndex={-1}
                       >
-                        {showPassword ? "🙈" : "👁"}
+                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
                     </div>
                     {error.passwordErr && (
-                      <span className="field-error">⚠ {error.passwordErr}</span>
+                      <span className="field-error">
+                        <AlertTriangle size={12} /> {error.passwordErr}
+                      </span>
                     )}
                   </div>
 
@@ -273,12 +286,16 @@ export default function Register() {
                         }
                         tabIndex={-1}
                       >
-                        {showConfirmPassword ? "🙈" : "👁"}
+                        {showConfirmPassword ? (
+                          <EyeOff size={16} />
+                        ) : (
+                          <Eye size={16} />
+                        )}
                       </button>
                     </div>
                     {error.confirmPasswordErr && (
                       <span className="field-error">
-                        ⚠ {error.confirmPasswordErr}
+                        <AlertTriangle size={12} /> {error.confirmPasswordErr}
                       </span>
                     )}
                   </div>
@@ -300,7 +317,9 @@ export default function Register() {
                     ))}
                   </select>
                   {error.catIdError && (
-                    <span className="field-error">⚠ {error.catIdError}</span>
+                    <span className="field-error">
+                      <AlertTriangle size={12} /> {error.catIdError}
+                    </span>
                   )}
                 </div>
 

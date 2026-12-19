@@ -11,6 +11,18 @@ $border: #e2e8f0;
 $white: #ffffff;
 $error: #ef4444;
 
+// lucide-react icons stamp every svg with a "lucide" class — scoping to
+// that (rather than a global svg rule) keeps this from touching KaTeX's
+// own inline svg output in rich-content. inline-block + a small negative
+// vertical-align lets an icon drop into normal text flow next to a label
+// (replacing an emoji glyph) without every call site needing to become a
+// flex container just to line the two up.
+svg.lucide {
+  display: inline-block;
+  vertical-align: -0.2em;
+  flex-shrink: 0;
+}
+
 // ============================================================
 // MASTER LAYOUT SHELL
 // ============================================================
@@ -134,9 +146,10 @@ $error: #ef4444;
     font-weight: 800;
   }
 
-  // Search box — visual + Ctrl/Cmd+K focus shortcut; not wired to real
-  // search yet, so it's just an input, no results dropdown.
+  // Search box — Ctrl/Cmd+K focus shortcut, filters the current subject's
+  // chapters/content/important-questions and the subject list.
   .nav-search {
+    position: relative;
     display: none;
     align-items: center;
     gap: 0.5rem;
@@ -165,6 +178,70 @@ $error: #ef4444;
         color: #94a3b8;
       }
     }
+  }
+
+  .nav-search-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    max-height: 360px;
+    overflow-y: auto;
+    background: $white;
+    border: 1px solid $border;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    z-index: 300;
+    padding: 0.35rem;
+  }
+
+  .nav-search-empty {
+    padding: 0.7rem 0.6rem;
+    font-size: 0.82rem;
+    color: $text-muted;
+  }
+
+  .nav-search-result {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.55rem 0.6rem;
+    border: none;
+    background: none;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s;
+
+    &:hover {
+      background: $bg;
+    }
+  }
+
+  .nav-search-result-icon {
+    flex-shrink: 0;
+    font-size: 0.95rem;
+  }
+
+  .nav-search-result-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .nav-search-result-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $text;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nav-search-result-subtitle {
+    font-size: 0.72rem;
+    color: $text-muted;
   }
 
   .nav-search-icon {
@@ -453,7 +530,7 @@ $error: #ef4444;
 // ============================================================
 .app-body {
   flex: 1;
-  padding: 2rem 1.75rem;
+  padding: 1.5rem 1.5rem;
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;

@@ -11,10 +11,11 @@ import ChapterAssignmentList from "./chapterAssignmentList";
 
 interface Props {
   chapter: Chapter | undefined;
+  initialTab?: ContentTab;
 }
 
-export default function ContentPanel({ chapter }: Props) {
-  const [activeTab, setActiveTab] = useState<ContentTab>("content");
+export default function ContentPanel({ chapter, initialTab }: Props) {
+  const [activeTab, setActiveTab] = useState<ContentTab>(initialTab ?? "content");
 
   if (!chapter) {
     return <p className="side-panel-empty">Select a chapter to get started.</p>;

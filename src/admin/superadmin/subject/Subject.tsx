@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
+import { Pencil, Trash2 } from "lucide-react";
 import axios from "axios";
 import { checkValidation } from "../validation";
 import superAdminApi from "../../../api/superAdminApi";
@@ -186,10 +187,10 @@ export default function SubjectName() {
                           className="btn btn-sm btn-info"
                           onClick={() => handleEdit(subject)}
                         >
-                          <i className="fa fa-pencil"> ✏️ Edit</i>
+                          <Pencil size={13} /> Edit
                         </button>
                         <button className="btn btn-sm btn-danger">
-                          <i className="fa fa-trash"> 🗑️ Delete</i>
+                          <Trash2 size={13} /> Delete
                         </button>
                       </td>
                     </tr>

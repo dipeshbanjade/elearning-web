@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Download, Upload } from "lucide-react";
 import * as XLSX from "xlsx";
 import teacherRoute, { type ChapterDetail } from "../teacherRoute";
 import RightPanel from "../../../component/rightPanel";
@@ -120,7 +121,7 @@ export default function BulkImportImportantQuestion({
         className="btn btn-outline-primary btn-sm me-2"
         onClick={() => setIsOpen(true)}
       >
-        📥 Bulk Import
+        <Upload size={14} /> Bulk Import
       </button>
 
       <RightPanel isOpen={isOpen} onClose={close} title="Bulk import questions">
@@ -134,7 +135,7 @@ export default function BulkImportImportantQuestion({
             className="btn btn-outline-secondary btn-sm"
             onClick={downloadTemplate}
           >
-            ⬇ Download template (.xlsx)
+            <Download size={14} /> Download template (.xlsx)
           </button>
         </div>
 

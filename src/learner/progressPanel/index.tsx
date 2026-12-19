@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import type { ProgressStat } from "../../data/mockDashboard";
 
 interface Props {
@@ -50,7 +51,7 @@ export default function ProgressPanel({
       <div className="progress-panel-head">
         <h3 className="side-panel-heading">My Progress</h3>
         <button className="progress-view-btn" onClick={onOpen}>
-          Details →
+          Details <ArrowRight size={13} />
         </button>
       </div>
 

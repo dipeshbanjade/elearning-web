@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { FileText, Trash2 } from "lucide-react";
 import templateApi from "../api/templateApi";
 import type { ExamTemplate } from "../types";
 import { getErrorMessage } from "../../helper/helper";
@@ -103,9 +104,11 @@ export default function TemplateList() {
                   aria-label={`Delete ${template.name}`}
                   onClick={(e) => handleDelete(template.id, e)}
                 >
-                  🗑️
+                  <Trash2 size={13} />
                 </button>
-                <span className="tag-folder-icon">🧾</span>
+                <span className="tag-folder-icon">
+                  <FileText size={14} />
+                </span>
                 <span>{template.name}</span>
                 <span className="tag-folder-unit">
                   {template.sections.length} section

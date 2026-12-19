@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { Printer } from "lucide-react";
 import paperApi from "../api/paperApi";
 import type { ExamPaper } from "../types";
 import HeaderCanvasView from "../components/HeaderCanvasView";
@@ -52,7 +53,7 @@ export default function ExamPaperPreview() {
           className="btn btn-primary btn-sm"
           onClick={() => window.print()}
         >
-          🖨️ Print
+          <Printer size={14} /> Print
         </button>
       </div>
 

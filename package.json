@@ -21,6 +21,7 @@
     "axios": "^1.17.0",
     "bootstrap": "^5.3.8",
     "katex": "^0.18.1",
+    "lucide-react": "^1.94.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-quill-new": "^3.8.3",

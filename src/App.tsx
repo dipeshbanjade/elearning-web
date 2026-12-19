@@ -32,144 +32,147 @@ import ExamTemplateBuilder from "./exam/templates/TemplateBuilder";
 import ExamPaperList from "./exam/papers/PaperList";
 import ExamPaperBuilder from "./exam/papers/PaperBuilder";
 import ExamPaperPreview from "./exam/papers/PaperPreview";
+import { SearchProvider } from "./context/SearchContext";
 function App() {
   return (
     <Router>
-      <Routes>
-        {/* Public */}
-        <Route path="/" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login-step" element={<LoginStep />} />
-        <Route path="/forgot-password" element={<ForgetPassword />} />
-
-        {/* User-protected  (role: user) */}
-        <Route
-          path="/select-categories"
-          element={
-            <UserRoute>
-              <UserLayout>
-                <SelectCategories /> // step 2 their preferred categories
-              </UserLayout>
-            </UserRoute>
-          }
-        />
-
-        <Route
-          path="/dashboard"
-          element={
-            <UserRoute>
-              <UserLayout>
-                <Dashboard />
-              </UserLayout>
-            </UserRoute>
-          }
-        />
-
-        <Route
-          path="/change-password"
-          element={
-            <UserRoute>
-              <UserLayout>
-                <Dashboard />
-              </UserLayout>
-            </UserRoute>
-          }
-        />
-
-        {/* Subject page — also user-protected */}
-        <Route
-          path="/subject/:id"
-          element={
-            <UserRoute>
-              <UserLayout>
-                <div style={{ padding: "2rem", color: "#64748B" }}>
-                  Subject page — coming soon.
-                </div>
-              </UserLayout>
-            </UserRoute>
-          }
-        />
-
-        {/* Admin-protected  (role: sup) */}
-        <Route path="/admin" element={<SuperAdminLayout />}>
-          <Route index element={<SuperAdminDashboard />} />
-          <Route path="setting/company-profile" element={<CompanyProfile />} />
-          <Route path="setting/categories" element={<Categories />} />
-          <Route path="setting/subcategories" element={<Subcategories />} />
-          <Route path="setting/subject" element={<SubjectName />} />
+      <SearchProvider>
+        <Routes>
+          {/* Public */}
+          <Route path="/" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/login-step" element={<LoginStep />} />
+          <Route path="/forgot-password" element={<ForgetPassword />} />
+  
+          {/* User-protected  (role: user) */}
           <Route
-            path="setting/subsubcategories"
-            element={<Subsubcategories />}
+            path="/select-categories"
+            element={
+              <UserRoute>
+                <UserLayout>
+                  <SelectCategories /> // step 2 their preferred categories
+                </UserLayout>
+              </UserRoute>
+            }
           />
-          <Route path="teacher/list" element={<ManageTeacher />} />
+  
           <Route
-            path="teacher/assignment"
-            element={<ClassSubjectAssignment />}
+            path="/dashboard"
+            element={
+              <UserRoute>
+                <UserLayout>
+                  <Dashboard />
+                </UserLayout>
+              </UserRoute>
+            }
           />
-          <Route path="learner" element={<ManageLearner />} />
-          <Route path="report" element={<SubjectReport />} />
-          <Route path="notice" element={<NoticeManager />} />
-          <Route path="exam/templates" element={<ExamTemplateList />} />
+  
           <Route
-            path="exam/templates/new"
-            element={<ExamTemplateBuilder />}
+            path="/change-password"
+            element={
+              <UserRoute>
+                <UserLayout>
+                  <Dashboard />
+                </UserLayout>
+              </UserRoute>
+            }
           />
+  
+          {/* Subject page — also user-protected */}
           <Route
-            path="exam/templates/:id/edit"
-            element={<ExamTemplateBuilder />}
+            path="/subject/:id"
+            element={
+              <UserRoute>
+                <UserLayout>
+                  <div style={{ padding: "2rem", color: "#64748B" }}>
+                    Subject page — coming soon.
+                  </div>
+                </UserLayout>
+              </UserRoute>
+            }
           />
-          <Route path="exam/papers" element={<ExamPaperList />} />
-          <Route path="exam/papers/new" element={<ExamPaperBuilder />} />
+  
+          {/* Admin-protected  (role: sup) */}
+          <Route path="/admin" element={<SuperAdminLayout />}>
+            <Route index element={<SuperAdminDashboard />} />
+            <Route path="setting/company-profile" element={<CompanyProfile />} />
+            <Route path="setting/categories" element={<Categories />} />
+            <Route path="setting/subcategories" element={<Subcategories />} />
+            <Route path="setting/subject" element={<SubjectName />} />
+            <Route
+              path="setting/subsubcategories"
+              element={<Subsubcategories />}
+            />
+            <Route path="teacher/list" element={<ManageTeacher />} />
+            <Route
+              path="teacher/assignment"
+              element={<ClassSubjectAssignment />}
+            />
+            <Route path="learner" element={<ManageLearner />} />
+            <Route path="report" element={<SubjectReport />} />
+            <Route path="notice" element={<NoticeManager />} />
+            <Route path="exam/templates" element={<ExamTemplateList />} />
+            <Route
+              path="exam/templates/new"
+              element={<ExamTemplateBuilder />}
+            />
+            <Route
+              path="exam/templates/:id/edit"
+              element={<ExamTemplateBuilder />}
+            />
+            <Route path="exam/papers" element={<ExamPaperList />} />
+            <Route path="exam/papers/new" element={<ExamPaperBuilder />} />
+            <Route
+              path="exam/papers/:id/edit"
+              element={<ExamPaperBuilder />}
+            />
+            <Route
+              path="exam/papers/:id/preview"
+              element={<ExamPaperPreview />}
+            />
+          </Route>
+  
+          {/* Teacher-protected  (role: teacher) */}
           <Route
-            path="exam/papers/:id/edit"
-            element={<ExamPaperBuilder />}
-          />
-          <Route
-            path="exam/papers/:id/preview"
-            element={<ExamPaperPreview />}
-          />
-        </Route>
-
-        {/* Teacher-protected  (role: teacher) */}
-        <Route
-          path="/teacher"
-          element={
-            <TeacherRoute>
-              <TeacherLayout />
-            </TeacherRoute>
-          }
-        >
-          <Route index element={<TeacherDashboard />} />
-          <Route path="learner" element={<TeacherLearner />} />
-          <Route path="content/:id" element={<TeacherContent />} />
-          <Route
-            path="content/:id/chapter/:chapterId"
-            element={<ChapterContent />}
-          />
-          <Route path="notice" element={<NoticeManager />} />
-          <Route path="assignment" element={<Assignment />} />
-          <Route path="live-class" element={<TeacherLiveClass />} />
-          <Route path="exam/templates" element={<ExamTemplateList />} />
-          <Route
-            path="exam/templates/new"
-            element={<ExamTemplateBuilder />}
-          />
-          <Route
-            path="exam/templates/:id/edit"
-            element={<ExamTemplateBuilder />}
-          />
-          <Route path="exam/papers" element={<ExamPaperList />} />
-          <Route path="exam/papers/new" element={<ExamPaperBuilder />} />
-          <Route
-            path="exam/papers/:id/edit"
-            element={<ExamPaperBuilder />}
-          />
-          <Route
-            path="exam/papers/:id/preview"
-            element={<ExamPaperPreview />}
-          />
-        </Route>
-      </Routes>
+            path="/teacher"
+            element={
+              <TeacherRoute>
+                <TeacherLayout />
+              </TeacherRoute>
+            }
+          >
+            <Route index element={<TeacherDashboard />} />
+            <Route path="learner" element={<TeacherLearner />} />
+            <Route path="content/:id" element={<TeacherContent />} />
+            <Route
+              path="content/:id/chapter/:chapterId"
+              element={<ChapterContent />}
+            />
+            <Route path="notice" element={<NoticeManager />} />
+            <Route path="assignment" element={<Assignment />} />
+            <Route path="live-class" element={<TeacherLiveClass />} />
+            <Route path="exam/templates" element={<ExamTemplateList />} />
+            <Route
+              path="exam/templates/new"
+              element={<ExamTemplateBuilder />}
+            />
+            <Route
+              path="exam/templates/:id/edit"
+              element={<ExamTemplateBuilder />}
+            />
+            <Route path="exam/papers" element={<ExamPaperList />} />
+            <Route path="exam/papers/new" element={<ExamPaperBuilder />} />
+            <Route
+              path="exam/papers/:id/edit"
+              element={<ExamPaperBuilder />}
+            />
+            <Route
+              path="exam/papers/:id/preview"
+              element={<ExamPaperPreview />}
+            />
+          </Route>
+        </Routes>
+      </SearchProvider>
     </Router>
   );
 }

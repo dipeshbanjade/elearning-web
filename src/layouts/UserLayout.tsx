@@ -1,10 +1,27 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { ReactNode } from "react";
+import {
+  Bell,
+  BookOpen,
+  ChevronDown,
+  HelpCircle,
+  KeyRound,
+  Library,
+  LogOut,
+  Search,
+} from "lucide-react";
 import LoginApi from "../api/login";
 import { getStoredUser, clearStoredUser } from "../helper/helper";
 import Loading from "../helper/Loading";
 import ImpersonationBanner from "../component/ImpersonationBanner";
+import { useSearchItems, type SearchResultItem } from "../context/SearchContext";
+
+const RESULT_ICON: Record<SearchResultItem["type"], typeof BookOpen> = {
+  subject: Library,
+  chapter: BookOpen,
+  question: HelpCircle,
+};
 
 interface Props {
   children: ReactNode;
@@ -17,6 +34,43 @@ export default function UserLayout({ children }: Props) {
   const [loggingOut, setLoggingOut] = useState(false);
   const [search, setSearch] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const { items: searchIndex } = useSearchItems();
+
+  const searchResults = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return [];
+    return searchIndex
+      .filter(
+        (item) =>
+          item.label.toLowerCase().includes(q) ||
+          item.subtitle.toLowerCase().includes(q),
+      )
+      .slice(0, 8);
+  }, [search, searchIndex]);
+
+  // Close the results dropdown on outside click, same pattern as the
+  // avatar dropdown below.
+  useEffect(() => {
+    const handle = (e: MouseEvent) => {
+      if (
+        searchBoxRef.current &&
+        !searchBoxRef.current.contains(e.target as Node)
+      ) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handle);
+    return () => document.removeEventListener("mousedown", handle);
+  }, []);
+
+  const selectSearchResult = (item: SearchResultItem) => {
+    item.action();
+    setSearch("");
+    setSearchOpen(false);
+    searchRef.current?.blur();
+  };
 
   const user = getStoredUser();
 
@@ -73,16 +127,62 @@ export default function UserLayout({ children }: Props) {
           <span className="nav-logo-mark">e</span> eLearning
         </Link>
 
-        <div className="nav-search">
-          <span className="nav-search-icon">🔍</span>
+        <div className="nav-search" ref={searchBoxRef}>
+          <span className="nav-search-icon">
+            <Search size={15} />
+          </span>
           <input
             ref={searchRef}
             type="text"
             placeholder="Search subjects, chapters, questions..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onFocus={() => setSearchOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setSearchOpen(false);
+                searchRef.current?.blur();
+              } else if (e.key === "Enter" && searchResults[0]) {
+                selectSearchResult(searchResults[0]);
+              }
+            }}
           />
           <kbd className="nav-search-kbd">Ctrl K</kbd>
+
+          {searchOpen && search.trim() && (
+            <div className="nav-search-dropdown">
+              {searchResults.length === 0 ? (
+                <div className="nav-search-empty">
+                  No matches for "{search.trim()}"
+                </div>
+              ) : (
+                searchResults.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="nav-search-result"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => selectSearchResult(item)}
+                  >
+                    <span className="nav-search-result-icon">
+                      {(() => {
+                        const Icon = RESULT_ICON[item.type];
+                        return <Icon size={15} />;
+                      })()}
+                    </span>
+                    <span className="nav-search-result-text">
+                      <span className="nav-search-result-label">
+                        {item.label}
+                      </span>
+                      <span className="nav-search-result-subtitle">
+                        {item.subtitle}
+                      </span>
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
         </div>
 
         <div className="nav-actions">
@@ -92,7 +192,7 @@ export default function UserLayout({ children }: Props) {
             title="Notifications"
             aria-label="Notifications"
           >
-            🔔
+            <Bell size={16} />
           </button>
 
           <div className="nav-right" ref={dropdownRef}>
@@ -106,7 +206,9 @@ export default function UserLayout({ children }: Props) {
               <span className="avatar-name">{fullname}</span>
               <span className="avatar-role">Learner</span>
             </span>
-            <span className={`avatar-chevron ${open ? "open" : ""}`}>▼</span>
+            <span className={`avatar-chevron ${open ? "open" : ""}`}>
+              <ChevronDown size={13} />
+            </span>
           </button>
 
           {open && (
@@ -120,14 +222,18 @@ export default function UserLayout({ children }: Props) {
               {/* Menu */}
               <div className="dd-menu">
                 <Link to="/change-password" className="dd-item" onClick={close}>
-                  <span className="dd-icon">🔑</span>
+                  <span className="dd-icon">
+                    <KeyRound size={15} />
+                  </span>
                   Change Password
                 </Link>
 
                 <div className="dd-divider" />
 
                 <button className="dd-item danger" onClick={handleLogout}>
-                  <span className="dd-icon">🚪</span>
+                  <span className="dd-icon">
+                    <LogOut size={15} />
+                  </span>
                   Log out
                 </button>
               </div>

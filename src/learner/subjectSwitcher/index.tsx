@@ -1,4 +1,14 @@
 import Select, { components, type StylesConfig, type SingleValueProps } from "react-select";
+import {
+  BarChart3,
+  BookOpen,
+  Dna,
+  Globe,
+  Laptop,
+  Palette,
+  Ruler,
+  TestTube,
+} from "lucide-react";
 import type { SubjectListItem } from "../types";
 
 interface Option {
@@ -13,10 +23,10 @@ interface Props {
   onChange: (subjectId: string) => void;
 }
 
-// Cheap per-subject icon so the card has something to anchor on, in the
-// same spirit as the emoji already used elsewhere in this app instead of
-// pulling in an icon set just for this.
-const SUBJECT_ICONS = ["💻", "📘", "🧪", "📐", "🌐", "📊", "🎨", "🧬"];
+// Cheap per-subject icon so the card has something to anchor on, picked
+// deterministically from the subject name's hash instead of pulling in
+// per-subject metadata just for this.
+const SUBJECT_ICONS = [Laptop, BookOpen, TestTube, Ruler, Globe, BarChart3, Palette, Dna];
 const iconForSubject = (name: string) => {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
@@ -49,10 +59,13 @@ const selectStyles: StylesConfig<Option, false> = {
 };
 
 function SingleValue({ data, chapterCount, ...rest }: SingleValueProps<Option, false> & { chapterCount: number }) {
+  const Icon = iconForSubject(data.label);
   return (
     <components.SingleValue data={data} {...rest}>
       <span className="subject-value">
-        <span className="subject-value-icon">{iconForSubject(data.label)}</span>
+        <span className="subject-value-icon">
+          <Icon size={18} />
+        </span>
         <span className="subject-value-text">
           <span className="subject-value-name">{data.label}</span>
           <span className="subject-value-sub">

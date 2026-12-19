@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DragEvent } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+  BookOpen,
+  Building2,
+  CheckCircle2,
+  Clock,
+  FileText,
+  ImageIcon,
+  Pencil,
+  Type,
+  type LucideIcon,
+} from "lucide-react";
 import templateApi from "../api/templateApi";
 import type { ExamFieldType, ExamHeaderField, ExamSection } from "../types";
 import { getErrorMessage } from "../../helper/helper";
@@ -13,7 +24,7 @@ const CANVAS_HEIGHT = 260;
 interface FieldTypeMeta {
   type: ExamFieldType;
   label: string;
-  icon: string;
+  icon: LucideIcon;
   defaultValue: string;
   width: number;
   height: number;
@@ -21,14 +32,14 @@ interface FieldTypeMeta {
 }
 
 const FIELD_TYPES: FieldTypeMeta[] = [
-  { type: "logo", label: "Logo", icon: "🏫", defaultValue: "", width: 14, height: 30, fontSize: 14 },
-  { type: "image", label: "Image", icon: "🖼️", defaultValue: "", width: 14, height: 30, fontSize: 14 },
-  { type: "title", label: "Title", icon: "🔤", defaultValue: "Exam Title", width: 44, height: 16, fontSize: 22 },
-  { type: "fm", label: "Full Marks", icon: "📝", defaultValue: "Full Marks: 100", width: 24, height: 10, fontSize: 14 },
-  { type: "pm", label: "Pass Marks", icon: "✅", defaultValue: "Pass Marks: 40", width: 24, height: 10, fontSize: 14 },
-  { type: "time", label: "Time", icon: "⏱️", defaultValue: "Time: 3 hrs", width: 24, height: 10, fontSize: 14 },
-  { type: "subject", label: "Subject", icon: "📘", defaultValue: "Subject: —", width: 28, height: 10, fontSize: 14 },
-  { type: "text", label: "Text", icon: "✏️", defaultValue: "Text", width: 20, height: 10, fontSize: 14 },
+  { type: "logo", label: "Logo", icon: Building2, defaultValue: "", width: 14, height: 30, fontSize: 14 },
+  { type: "image", label: "Image", icon: ImageIcon, defaultValue: "", width: 14, height: 30, fontSize: 14 },
+  { type: "title", label: "Title", icon: Type, defaultValue: "Exam Title", width: 44, height: 16, fontSize: 22 },
+  { type: "fm", label: "Full Marks", icon: FileText, defaultValue: "Full Marks: 100", width: 24, height: 10, fontSize: 14 },
+  { type: "pm", label: "Pass Marks", icon: CheckCircle2, defaultValue: "Pass Marks: 40", width: 24, height: 10, fontSize: 14 },
+  { type: "time", label: "Time", icon: Clock, defaultValue: "Time: 3 hrs", width: 24, height: 10, fontSize: 14 },
+  { type: "subject", label: "Subject", icon: BookOpen, defaultValue: "Subject: —", width: 28, height: 10, fontSize: 14 },
+  { type: "text", label: "Text", icon: Pencil, defaultValue: "Text", width: 20, height: 10, fontSize: 14 },
 ];
 
 const ALIGN_OPTIONS: { value: "left" | "center" | "right"; label: string }[] = [
@@ -308,7 +319,10 @@ export default function ExamTemplateBuilder() {
             onDragStart={(e) => handlePaletteDragStart(e, meta.type)}
             title={`Drag onto the header to add ${meta.label}`}
           >
-            <span aria-hidden="true">{meta.icon}</span> {meta.label}
+            <span aria-hidden="true">
+              <meta.icon size={14} />
+            </span>{" "}
+            {meta.label}
           </button>
         ))}
       </div>
