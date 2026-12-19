@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  BookOpen,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
@@ -24,10 +23,12 @@ interface Props {
   onChange: (tab: ContentTab) => void;
 }
 
+// "pdf"/Book is intentionally left out here — hidden from the learner
+// side per request, but the tab id/type and its ContentPanel branch stay
+// so it's a one-line change to bring back.
 const TABS: { id: ContentTab; icon: LucideIcon; label: string }[] = [
   { id: "content", icon: FileText, label: "Content" },
   { id: "video", icon: Video, label: "Video" },
-  { id: "pdf", icon: BookOpen, label: "Book" },
   { id: "practice", icon: Pencil, label: "Practice" },
   { id: "assignment", icon: ClipboardList, label: "Assignment" },
   { id: "important", icon: Star, label: "Important Qs" },
