@@ -55,7 +55,10 @@ export default function ContentTabs({ activeTab, onChange }: Props) {
         </button>
       )}
 
-      <div className="content-tabs" ref={scrollerRef}>
+      <div
+        className={`content-tabs ${canScrollLeft ? "fade-left" : ""} ${canScrollRight ? "fade-right" : ""}`}
+        ref={scrollerRef}
+      >
         {TABS.map((tab) => (
           <button
             key={tab.id}

@@ -28,6 +28,15 @@ $shadow-lg: 0 20px 25px -5px rgba(0,0,0,.1), 0 10px 10px -5px rgba(0,0,0,.04);
 // ============================================================
 *, *::before, *::after { box-sizing: border-box; }
 
+html, body {
+  // Safety net: anything that overflows its container (a stray fixed
+  // width, an embedded table/iframe in rich content, etc.) should wrap
+  // or scroll internally — it should never widen the page itself and
+  // let it scroll sideways.
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
   background: $bg;

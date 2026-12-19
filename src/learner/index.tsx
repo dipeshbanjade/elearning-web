@@ -153,12 +153,29 @@ export default function Dashboard() {
   // you land on.
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Stop the page underneath from scrolling while the drawer is open,
-  // otherwise it can shift behind the backdrop while it's sliding shut.
+  // Stop the page underneath from scrolling while the drawer is open —
+  // plain `overflow: hidden` on the body is enough on desktop, but on
+  // mobile Safari it's known to also block touch-scrolling inside a
+  // `position: fixed` descendant (the drawer itself), which is exactly
+  // what made the chapter list unscrollable. Pinning the body in place
+  // with `position: fixed` instead locks the background without
+  // fighting the drawer's own scroll.
   useEffect(() => {
-    document.body.style.overflow = sidebarOpen ? "hidden" : "";
+    if (!sidebarOpen) return;
+
+    const scrollY = window.scrollY;
+    const { body } = document;
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+
     return () => {
-      document.body.style.overflow = "";
+      body.style.position = "";
+      body.style.top = "";
+      body.style.left = "";
+      body.style.right = "";
+      window.scrollTo(0, scrollY);
     };
   }, [sidebarOpen]);
 

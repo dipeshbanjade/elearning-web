@@ -36,6 +36,7 @@ export default function UserLayout({ children }: Props) {
   const searchRef = useRef<HTMLInputElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const { items: searchIndex } = useSearchItems();
 
   const searchResults = useMemo(() => {
@@ -50,8 +51,8 @@ export default function UserLayout({ children }: Props) {
       .slice(0, 8);
   }, [search, searchIndex]);
 
-  // Close the results dropdown on outside click, same pattern as the
-  // avatar dropdown below.
+  // Close the results dropdown (and the mobile search panel) on outside
+  // click, same pattern as the avatar dropdown below.
   useEffect(() => {
     const handle = (e: MouseEvent) => {
       if (
@@ -59,16 +60,25 @@ export default function UserLayout({ children }: Props) {
         !searchBoxRef.current.contains(e.target as Node)
       ) {
         setSearchOpen(false);
+        setMobileSearchOpen(false);
       }
     };
     document.addEventListener("mousedown", handle);
     return () => document.removeEventListener("mousedown", handle);
   }, []);
 
+  // There's no room for the search bar in the mobile header itself — the
+  // toggle button opens it as a full-width panel docked under the nav,
+  // and focuses it so typing works immediately.
+  useEffect(() => {
+    if (mobileSearchOpen) searchRef.current?.focus();
+  }, [mobileSearchOpen]);
+
   const selectSearchResult = (item: SearchResultItem) => {
     item.action();
     setSearch("");
     setSearchOpen(false);
+    setMobileSearchOpen(false);
     searchRef.current?.blur();
   };
 
@@ -127,7 +137,10 @@ export default function UserLayout({ children }: Props) {
           <span className="nav-logo-mark">e</span> eLearning
         </Link>
 
-        <div className="nav-search" ref={searchBoxRef}>
+        <div
+          className={`nav-search ${mobileSearchOpen ? "mobile-open" : ""}`}
+          ref={searchBoxRef}
+        >
           <span className="nav-search-icon">
             <Search size={15} />
           </span>
@@ -141,6 +154,7 @@ export default function UserLayout({ children }: Props) {
             onKeyDown={(e) => {
               if (e.key === "Escape") {
                 setSearchOpen(false);
+                setMobileSearchOpen(false);
                 searchRef.current?.blur();
               } else if (e.key === "Enter" && searchResults[0]) {
                 selectSearchResult(searchResults[0]);
@@ -186,6 +200,16 @@ export default function UserLayout({ children }: Props) {
         </div>
 
         <div className="nav-actions">
+          <button
+            className="nav-search-toggle-btn"
+            type="button"
+            title="Search"
+            aria-label="Search"
+            onClick={() => setMobileSearchOpen((o) => !o)}
+          >
+            <Search size={16} />
+          </button>
+
           <button
             className="nav-bell-btn"
             type="button"
