@@ -8,7 +8,6 @@ import {
   Globe,
   Landmark,
   Laptop,
-  Library,
   Microscope,
   Music,
   Palette,
@@ -185,7 +184,7 @@ export default function LoginStep() {
 
             <div className="subject-grid">
               {subcategories.map((sub) => {
-                const Icon = SUBCATEGORY_ICONS[sub.name] ?? Library;
+                const Icon = SUBCATEGORY_ICONS[sub.name] ?? BookOpen;
                 return (
                   <div
                     key={sub.id}

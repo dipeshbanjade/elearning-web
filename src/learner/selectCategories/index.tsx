@@ -5,7 +5,6 @@ import {
   Globe,
   Landmark,
   Laptop,
-  Library,
   Microscope,
   Music,
   Palette,
@@ -84,7 +83,7 @@ export default function SelectCategories() {
         )}
 
         {subcategories.map((sub) => {
-          const Icon = SUBCATEGORY_ICONS[sub.name] ?? Library;
+          const Icon = SUBCATEGORY_ICONS[sub.name] ?? BookOpen;
           return (
             <button
               key={sub.id}
