@@ -8,6 +8,7 @@ import teacherRoute, {
 import RightPanel from "../../../component/rightPanel";
 import RichTextEditor from "../../../component/RichTextEditor";
 import { useToast } from "../../../component/Toast";
+import { useConfirm } from "../../../component/Confirm";
 import BulkImportPractice from "./bulkImportPractice";
 
 const OPTION_LETTERS = ["A", "B", "C", "D"] as const;
@@ -30,6 +31,7 @@ export default function PracticeQuestion({
   onUpdate: (chapter: ChapterDetail) => void;
 }) {
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyPracticeForm);
   const [questionError, setQuestionError] = useState("");
@@ -121,6 +123,27 @@ export default function PracticeQuestion({
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async (practice: ChapterPractice) => {
+    const ok = await confirm("Delete this practice question?", {
+      variant: "danger",
+    });
+    if (!ok) return;
+    try {
+      const res = await teacherRoute.deleteChapterPractice(
+        chapterId,
+        practice.id,
+      );
+      onUpdate(res.data);
+      showToast("Practice question deleted successfully.");
+    } catch (error) {
+      console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not delete practice question."),
+        "error",
+      );
     }
   };
 
@@ -232,6 +255,13 @@ export default function PracticeQuestion({
                   onClick={() => handleEdit(practice)}
                 >
                   Edit
+                </button>{" "}
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => handleDelete(practice)}
+                >
+                  Delete
                 </button>
               </td>
             </tr>

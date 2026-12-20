@@ -8,6 +8,7 @@ import teacherRoute, {
 import RightPanel from "../../../component/rightPanel";
 import RichTextEditor from "../../../component/RichTextEditor";
 import { useToast } from "../../../component/Toast";
+import { useConfirm } from "../../../component/Confirm";
 import BulkImportImportantQuestion from "./bulkImportImportantQuestion";
 
 const stripHtml = (html: string) => html.replace(/<[^>]*>/g, "").trim();
@@ -24,6 +25,7 @@ export default function ImportantQuestion({
   onUpdate: (chapter: ChapterDetail) => void;
 }) {
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [questionError, setQuestionError] = useState("");
@@ -82,6 +84,27 @@ export default function ImportantQuestion({
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async (item: ChapterImportantQuestion) => {
+    const ok = await confirm("Delete this important question?", {
+      variant: "danger",
+    });
+    if (!ok) return;
+    try {
+      const res = await teacherRoute.deleteChapterImportantQuestion(
+        chapterId,
+        item.id,
+      );
+      onUpdate(res.data);
+      showToast("Important question deleted successfully.");
+    } catch (error) {
+      console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not delete important question."),
+        "error",
+      );
     }
   };
 
@@ -168,6 +191,13 @@ export default function ImportantQuestion({
                   onClick={() => handleEdit(item)}
                 >
                   Edit
+                </button>{" "}
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => handleDelete(item)}
+                >
+                  Delete
                 </button>
               </td>
             </tr>

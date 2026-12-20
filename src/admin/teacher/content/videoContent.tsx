@@ -4,6 +4,7 @@ import { getErrorMessage } from "../../../helper/helper";
 import teacherRoute, { type ChapterDetail, type ChapterVideo } from "../teacherRoute";
 import RightPanel from "../../../component/rightPanel";
 import { useToast } from "../../../component/Toast";
+import { useConfirm } from "../../../component/Confirm";
 
 const emptyVideoForm = { title: "", url: "", order: "" };
 
@@ -17,6 +18,7 @@ export default function VideoContent({
   onUpdate: (chapter: ChapterDetail) => void;
 }) {
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyVideoForm);
   const [urlError, setUrlError] = useState("");
@@ -78,6 +80,21 @@ export default function VideoContent({
       showToast(getErrorMessage(error, "Could not save video."), "error");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async (video: ChapterVideo) => {
+    const ok = await confirm(`Delete "${video.title || "this video"}"?`, {
+      variant: "danger",
+    });
+    if (!ok) return;
+    try {
+      const res = await teacherRoute.deleteChapterVideo(chapterId, video.id);
+      onUpdate(res.data);
+      showToast("Video deleted successfully.");
+    } catch (error) {
+      console.error(error);
+      showToast(getErrorMessage(error, "Could not delete video."), "error");
     }
   };
 
@@ -177,6 +194,13 @@ export default function VideoContent({
                   onClick={() => handleEdit(video)}
                 >
                   Edit
+                </button>{" "}
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => handleDelete(video)}
+                >
+                  Delete
                 </button>
               </td>
             </tr>

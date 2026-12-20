@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, Check, Maximize2, Minimize2, X } from "lucide-react";
 import { mockProgress } from "../../data/mockDashboard";
 import type { Notice } from "../../data/mockDashboard";
 import type { MiddleView } from "../middleView";
@@ -36,6 +36,27 @@ export default function MiddlePanel({
   onClose,
   notices,
 }: Props) {
+  // Lets the learner blow the chapter content up to fill the whole
+  // screen (and, on phones, rotate into landscape) instead of reading
+  // it squeezed into the middle column.
+  const [isZoomed, setIsZoomed] = useState(false);
+
+  // Exit zoom whenever the learner navigates elsewhere, so it doesn't
+  // carry over to progress/assignment/notice views or a different chapter.
+  useEffect(() => {
+    setIsZoomed(false);
+  }, [view]);
+
+  useEffect(() => {
+    if (!isZoomed) return;
+    const docBody = document.body;
+    const prevOverflow = docBody.style.overflow;
+    docBody.style.overflow = "hidden";
+    return () => {
+      docBody.style.overflow = prevOverflow;
+    };
+  }, [isZoomed]);
+
   let body: ReactNode = null;
 
   if (view.kind === "chapter") {
@@ -50,16 +71,29 @@ export default function MiddlePanel({
       <>
         {chapter && (
           <div className="chapter-view-head">
-            <p className="chapter-breadcrumb">
-              {subjectName || "Subject"}
-              <span className="breadcrumb-sep">›</span>
-              Chapter {resolvedIndex + 1}
-            </p>
-            <div className="chapter-view-heading">
-              <h2 className="chapter-view-title">{chapter.chapterTitle}</h2>
-              {chapter.chapterDesc && (
-                <p className="chapter-view-desc">{chapter.chapterDesc}</p>
-              )}
+            <div className="chapter-view-head-row">
+              <div className="chapter-view-head-text">
+                <p className="chapter-breadcrumb">
+                  {subjectName || "Subject"}
+                  <span className="breadcrumb-sep">›</span>
+                  Chapter {resolvedIndex + 1}
+                </p>
+                <div className="chapter-view-heading">
+                  <h2 className="chapter-view-title">{chapter.chapterTitle}</h2>
+                  {chapter.chapterDesc && (
+                    <p className="chapter-view-desc">{chapter.chapterDesc}</p>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                className={`content-zoom-btn ${isZoomed ? "active" : ""}`}
+                onClick={() => setIsZoomed((z) => !z)}
+                aria-label={isZoomed ? "Exit zoomed view" : "Zoom content"}
+                aria-pressed={isZoomed}
+              >
+                {isZoomed ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+              </button>
             </div>
           </div>
         )}
@@ -143,7 +177,11 @@ export default function MiddlePanel({
   }
 
   return (
-    <section className="content-panel">
+    <section
+      className={`content-panel ${
+        view.kind === "chapter" && isZoomed ? "content-panel--zoomed" : ""
+      }`}
+    >
       {view.kind !== "chapter" && (
         <button className="middle-close-btn" onClick={onClose}>
           <span className="middle-close-icon">

@@ -7,6 +7,7 @@ import teacherRoute, {
 } from "../teacherRoute";
 import RightPanel from "../../../component/rightPanel";
 import { useToast } from "../../../component/Toast";
+import { useConfirm } from "../../../component/Confirm";
 
 const emptyPdfForm = { title: "", url: "" };
 
@@ -20,6 +21,7 @@ export default function PdfContent({
   onUpdate: (chapter: ChapterDetail) => void;
 }) {
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyPdfForm);
   const [urlError, setUrlError] = useState("");
@@ -98,6 +100,21 @@ export default function PdfContent({
       showToast(message, "error");
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleDelete = async (pdf: ChapterPdf) => {
+    const ok = await confirm(`Delete "${pdf.title || "this file"}"?`, {
+      variant: "danger",
+    });
+    if (!ok) return;
+    try {
+      const res = await teacherRoute.deleteChapterPdf(chapterId, pdf.id);
+      onUpdate(res.data);
+      showToast("PDF deleted successfully.");
+    } catch (error) {
+      console.error(error);
+      showToast(getErrorMessage(error, "Could not delete PDF."), "error");
     }
   };
 
@@ -198,6 +215,13 @@ export default function PdfContent({
                   onClick={() => handleEdit(pdf)}
                 >
                   Edit
+                </button>{" "}
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => handleDelete(pdf)}
+                >
+                  Delete
                 </button>
               </td>
             </tr>

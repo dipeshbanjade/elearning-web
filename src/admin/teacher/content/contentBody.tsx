@@ -9,8 +9,9 @@ import teacherRoute, {
 import RightPanel from "../../../component/rightPanel";
 import RichTextEditor from "../../../component/RichTextEditor";
 import { useToast } from "../../../component/Toast";
+import { useConfirm } from "../../../component/Confirm";
 
-const emptyContentForm = { title: "", content: "" };
+const emptyContentForm = { title: "", content: "", order: "" };
 
 export default function ContentBody({
   chapterId,
@@ -22,6 +23,7 @@ export default function ContentBody({
   onUpdate: (chapter: ChapterDetail) => void;
 }) {
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyContentForm);
   const [titleError, setTitleError] = useState("");
@@ -67,7 +69,11 @@ export default function ContentBody({
   };
 
   const handleEdit = (item: ChapterContentItem) => {
-    setForm({ title: item.title, content: item.content ?? "" });
+    setForm({
+      title: item.title,
+      content: item.content ?? "",
+      order: item.order != null ? String(item.order) : "",
+    });
     setTitleError("");
     setEditingId(item.id);
     setShowForm(true);
@@ -81,11 +87,17 @@ export default function ContentBody({
       return;
     }
 
+    const payload = {
+      title: form.title,
+      content: form.content,
+      order: form.order ? Number(form.order) : undefined,
+    };
+
     try {
       setSaving(true);
       const res = editingId
-        ? await teacherRoute.updateChapterContent(chapterId, editingId, form)
-        : await teacherRoute.addChapterContent(chapterId, form);
+        ? await teacherRoute.updateChapterContent(chapterId, editingId, payload)
+        : await teacherRoute.addChapterContent(chapterId, payload);
       onUpdate(res.data);
       showToast(
         editingId
@@ -98,6 +110,19 @@ export default function ContentBody({
       showToast(getErrorMessage(error, "Could not save content."), "error");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async (item: ChapterContentItem) => {
+    const ok = await confirm(`Delete "${item.title}"?`, { variant: "danger" });
+    if (!ok) return;
+    try {
+      const res = await teacherRoute.deleteChapterContent(chapterId, item.id);
+      onUpdate(res.data);
+      showToast("Content deleted successfully.");
+    } catch (error) {
+      console.error(error);
+      showToast(getErrorMessage(error, "Could not delete content."), "error");
     }
   };
 
@@ -157,6 +182,18 @@ export default function ContentBody({
             />
           </div>
 
+          <div className="mb-3">
+            <label className="form-label">Order</label>
+            <input
+              type="number"
+              value={form.order}
+              onChange={(e) =>
+                setForm((prev) => ({ ...prev, order: e.target.value }))
+              }
+              className="form-control"
+            />
+          </div>
+
           <button
             type="submit"
             className="btn btn-success w-100 mt-3"
@@ -172,6 +209,7 @@ export default function ContentBody({
           <tr>
             <th>SN</th>
             <th>Title</th>
+            <th>Order</th>
             <th></th>
           </tr>
         </thead>
@@ -180,6 +218,7 @@ export default function ContentBody({
             <tr key={item.id}>
               <td>{index + 1}</td>
               <td>{item.title}</td>
+              <td>{item.order ?? "-"}</td>
               <td className="text-end">
                 <button
                   type="button"
@@ -187,6 +226,13 @@ export default function ContentBody({
                   onClick={() => handleEdit(item)}
                 >
                   Edit
+                </button>{" "}
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => handleDelete(item)}
+                >
+                  Delete
                 </button>
               </td>
             </tr>

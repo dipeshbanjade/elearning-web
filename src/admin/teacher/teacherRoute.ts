@@ -57,6 +57,7 @@ export interface ChapterContentItem {
   id: string;
   title: string;
   content?: string;
+  order?: number;
 }
 
 export interface ChapterDetail extends Chapter {
@@ -185,13 +186,23 @@ class teacherRoute {
 
   async addChapterContent(
     chapterId: string,
-    data: { title: string; content: string },
+    data: { title: string; content: string; order?: number },
   ) {
     const url = `${this.baseUrl}/teacher/chapter/${chapterId}/content`;
     const res = await axios({
       url,
       method: "post",
       data,
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
+
+  async deleteChapterContent(chapterId: string, itemId: string) {
+    const url = `${this.baseUrl}/teacher/chapter/${chapterId}/content/${itemId}`;
+    const res = await axios({
+      url,
+      method: "delete",
       headers: this.authHeaders(),
     });
     return res?.data;
@@ -214,7 +225,7 @@ class teacherRoute {
   async updateChapterContent(
     chapterId: string,
     itemId: string,
-    data: { title: string; content: string },
+    data: { title: string; content: string; order?: number },
   ) {
     const url = `${this.baseUrl}/teacher/chapter/${chapterId}/content/${itemId}`;
     const res = await axios({
@@ -250,6 +261,16 @@ class teacherRoute {
       url,
       method: "patch",
       data,
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
+
+  async deleteChapterVideo(chapterId: string, itemId: string) {
+    const url = `${this.baseUrl}/teacher/chapter/${chapterId}/video/${itemId}`;
+    const res = await axios({
+      url,
+      method: "delete",
       headers: this.authHeaders(),
     });
     return res?.data;
@@ -301,6 +322,16 @@ class teacherRoute {
     return res?.data;
   }
 
+  async deleteChapterPdf(chapterId: string, itemId: string) {
+    const url = `${this.baseUrl}/teacher/chapter/${chapterId}/pdf/${itemId}`;
+    const res = await axios({
+      url,
+      method: "delete",
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
+
   async addChapterAssignment(
     chapterId: string,
     data: { title: string; hint?: string; deadline?: string },
@@ -330,6 +361,16 @@ class teacherRoute {
     return res?.data;
   }
 
+  async deleteChapterAssignment(chapterId: string, itemId: string) {
+    const url = `${this.baseUrl}/teacher/chapter/${chapterId}/assignment/${itemId}`;
+    const res = await axios({
+      url,
+      method: "delete",
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
+
   async addChapterPractice(
     chapterId: string,
     data: { question: string; option: string[]; answer: string },
@@ -354,6 +395,16 @@ class teacherRoute {
       url,
       method: "patch",
       data,
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
+
+  async deleteChapterPractice(chapterId: string, itemId: string) {
+    const url = `${this.baseUrl}/teacher/chapter/${chapterId}/practice/${itemId}`;
+    const res = await axios({
+      url,
+      method: "delete",
       headers: this.authHeaders(),
     });
     return res?.data;
@@ -397,6 +448,16 @@ class teacherRoute {
       url,
       method: "patch",
       data,
+      headers: this.authHeaders(),
+    });
+    return res?.data;
+  }
+
+  async deleteChapterImportantQuestion(chapterId: string, itemId: string) {
+    const url = `${this.baseUrl}/teacher/chapter/${chapterId}/important-question/${itemId}`;
+    const res = await axios({
+      url,
+      method: "delete",
       headers: this.authHeaders(),
     });
     return res?.data;

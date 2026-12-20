@@ -491,10 +491,32 @@ $success: #10b981;
   box-sizing: border-box;
 }
 
+// Sticky so the Content/Video/Practice/Assignment/Important-Qs switcher
+// stays reachable while the (potentially long) tab body scrolls underneath
+// it instead of carrying the tabs away with it. `background` is required
+// since scrolled-past content would otherwise show through.
 .content-panel-head {
   display: flex;
+  align-items: center;
+  gap: 0.5rem;
   justify-content: flex-end;
   margin-bottom: 0.85rem;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: $white;
+  padding-bottom: 0.15rem;
+
+  // Below 1100px `.content-panel` stops being its own scroll container
+  // (see the matching breakpoint above) and the document scrolls instead,
+  // so the sticky offset has to clear the app's own sticky top nav.
+  @media (max-width: 1100px) {
+    top: 62px; // .app-nav height
+  }
+
+  @media (max-width: 600px) {
+    top: 56px; // .app-nav height at this width
+  }
 }
 
 // ---- Chapter header: breadcrumb / title / desc ----
@@ -519,6 +541,17 @@ $success: #10b981;
   margin: 0 0.4rem;
   color: #cbd5e1;
   font-weight: 400;
+}
+
+.chapter-view-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.chapter-view-head-text {
+  min-width: 0;
 }
 
 .chapter-view-heading {
@@ -752,6 +785,7 @@ $success: #10b981;
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  flex: 1;
   // Without this, a flex item won't shrink below its content's natural
   // width — this row would refuse to shrink and overflow off the left
   // edge instead of letting .content-tabs do its own internal scrolling.
@@ -863,6 +897,86 @@ $success: #10b981;
 
 .content-tab-icon {
   font-size: 0.9rem;
+}
+
+// ---- Zoom / fullscreen toggle ----
+// Sits to the right of the tab strip, outside its scroller, so it's
+// always visible no matter how the tabs are scrolled.
+.content-zoom-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid $border;
+  background: $bg;
+  color: $text-muted;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+
+  &:hover {
+    border-color: $primary;
+    color: $primary;
+  }
+
+  &.active {
+    border-color: $primary;
+    background: $primary-light;
+    color: $primary;
+  }
+}
+
+// Fullscreen "zoomed" reading mode for the middle content panel. Compound
+// selector (two classes) so this reliably beats the plain `.content-panel`
+// rules above regardless of their position in the cascade.
+.content-panel.content-panel--zoomed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1100;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+
+  // The sticky tab head no longer needs to clear the app nav — this panel
+  // is its own fixed, full-viewport scroll container now.
+  .content-panel-head {
+    top: 0;
+  }
+
+  // Pinned to the corner of the zoomed panel itself (not just the chapter
+  // header) so the exit control stays reachable no matter how far the
+  // learner has scrolled down the content. On phones this panel also gets
+  // `transform: rotate(90deg)` below, which makes it the containing block
+  // for fixed descendants too — so this still lands in the corner of the
+  // rotated screen instead of flying off to a real-viewport corner.
+  .content-zoom-btn {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 1150;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+  }
+
+  // On phone/tablet widths, rotate the panel 90° into landscape instead of
+  // relying on the device being physically turned — the chapter content
+  // (tables, practice questions, ...) gets the extra width it needs.
+  @media (max-width: 1100px) {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: 100vh;
+    height: 100vw;
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center center;
+  }
 }
 
 // ---- Video ----

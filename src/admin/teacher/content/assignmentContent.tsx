@@ -9,6 +9,7 @@ import teacherRoute, {
 import RightPanel from "../../../component/rightPanel";
 import RichTextEditor from "../../../component/RichTextEditor";
 import { useToast } from "../../../component/Toast";
+import { useConfirm } from "../../../component/Confirm";
 
 const emptyAssignmentForm = { title: "", hint: "", deadline: "" };
 
@@ -22,6 +23,7 @@ export default function AssignmentContent({
   onUpdate: (chapter: ChapterDetail) => void;
 }) {
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyAssignmentForm);
   const [titleError, setTitleError] = useState("");
@@ -105,6 +107,28 @@ export default function AssignmentContent({
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async (assignment: ChapterAssignment) => {
+    const ok = await confirm(
+      `Delete "${assignment.title || "this assignment"}"?`,
+      { variant: "danger" },
+    );
+    if (!ok) return;
+    try {
+      const res = await teacherRoute.deleteChapterAssignment(
+        chapterId,
+        assignment.id,
+      );
+      onUpdate(res.data);
+      showToast("Assignment deleted successfully.");
+    } catch (error) {
+      console.error(error);
+      showToast(
+        getErrorMessage(error, "Could not delete assignment."),
+        "error",
+      );
     }
   };
 
@@ -211,6 +235,13 @@ export default function AssignmentContent({
                   onClick={() => handleEdit(assignment)}
                 >
                   Edit
+                </button>{" "}
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => handleDelete(assignment)}
+                >
+                  Delete
                 </button>
               </td>
             </tr>
