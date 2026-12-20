@@ -262,6 +262,15 @@ body {
     @media (min-width: 576px) { padding: 2.5rem; }
   }
 
+  // Wraps .auth-card + the mobile-only "What we offer" footer so the
+  // pair can stack as one centered column — .auth-form-panel itself
+  // just centers this single child, same as it centered .auth-card alone
+  // before.
+  .auth-form-panel-inner {
+    width: 100%;
+    max-width: 440px;
+  }
+
   .auth-card {
     width: 100%;
     max-width: 440px;
@@ -276,9 +285,28 @@ body {
       font-weight: 800;
       color: $primary;
       letter-spacing: -.5px;
-      margin-bottom: 1.75rem;
+      margin-bottom: 1rem;
 
       @media (min-width: 992px) { display: none; }
+    }
+
+    // The full gradient brand panel is desktop-only — on mobile this is
+    // the only place the tagline shows at all. The category/subcategory
+    // list moves to .auth-mobile-footer below the form instead, so it
+    // doesn't push the actual sign-in fields down the page.
+    .auth-mobile-intro {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid $border;
+
+      @media (min-width: 992px) { display: none; }
+    }
+
+    .auth-mobile-tagline {
+      font-size: .88rem;
+      color: $text-muted;
+      line-height: 1.5;
+      margin: 0;
     }
 
     h1 {
@@ -457,11 +485,73 @@ body {
     color: $error;
   }
 
+  // ── Mobile-only footer: full categories + subcategories ──
+  // Desktop shows this same data in .auth-brand's gradient panel instead
+  // (see .offer-categories above) — this is the mobile fallback, placed
+  // below the form so it doesn't compete with the actual sign-in fields.
+  .auth-mobile-footer {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid $border;
+
+    @media (min-width: 992px) { display: none; }
+  }
+
+  .auth-mobile-footer-title {
+    display: block;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: $text-muted;
+    margin-bottom: .9rem;
+  }
+
+  .auth-mobile-footer-categories {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+  }
+
+  .auth-mobile-footer-category {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  .auth-mobile-footer-category-name {
+    display: inline-flex;
+    align-items: center;
+    font-size: .78rem;
+    font-weight: 700;
+    color: $white;
+    background: $primary;
+    border-radius: 999px;
+    padding: .32rem .75rem;
+  }
+
+  .auth-mobile-footer-chip {
+    font-size: .78rem;
+    font-weight: 500;
+    color: $text-muted;
+    background: $bg;
+    border: 1px solid $border;
+    border-radius: 999px;
+    padding: .3rem .7rem;
+  }
+
   // ── Two-column row for name fields ──────────────────────
   .auth-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: .75rem;
+
+    // Two password fields (each with a label + eye-toggle icon) side by
+    // side gets cramped below ~420px — stack them instead.
+    @media (max-width: 420px) {
+      grid-template-columns: 1fr;
+    }
   }
 }
 

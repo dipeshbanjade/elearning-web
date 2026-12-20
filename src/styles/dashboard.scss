@@ -1,3 +1,5 @@
+@use "sass:color";
+
 // ============================================================
 // Shared tokens (keep in sync with layout.scss / auth.scss)
 // ============================================================
@@ -591,7 +593,7 @@ $success: #10b981;
   transition: background 0.15s;
 
   &:hover:not(:disabled) {
-    background: darken($primary, 8%);
+    background: color.adjust($primary, $lightness: -8%);
   }
 
   &:disabled {

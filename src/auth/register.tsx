@@ -171,9 +171,17 @@ export default function Register() {
       </div>
 
       <div className="auth-form-panel">
+        <div className="auth-form-panel-inner">
         <div className="auth-card">
           <div className="auth-header">
             <div className="auth-logo-mobile">{brandName}</div>
+
+            {tagline && (
+              <div className="auth-mobile-intro">
+                <p className="auth-mobile-tagline">{tagline}</p>
+              </div>
+            )}
+
             <h1>Create account</h1>
             <p>It's free and only takes a minute</p>
           </div>
@@ -339,6 +347,27 @@ export default function Register() {
           <div className="auth-switch">
             Already have an account?<a href="/">Sign in</a>
           </div>
+        </div>
+
+        {categories.length > 0 && (
+          <div className="auth-mobile-footer">
+            <span className="auth-mobile-footer-title">What we offer</span>
+            <div className="auth-mobile-footer-categories">
+              {categories.map((cat) => (
+                <div className="auth-mobile-footer-category" key={cat.id}>
+                  <span className="auth-mobile-footer-category-name">
+                    {cat.name}
+                  </span>
+                  {cat.subCategories?.map((sub: any) => (
+                    <span className="auth-mobile-footer-chip" key={sub.id}>
+                      {sub.name}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         </div>
       </div>
     </div>

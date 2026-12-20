@@ -156,9 +156,17 @@ export default function Login() {
       </div>
 
       <div className="auth-form-panel">
+        <div className="auth-form-panel-inner">
         <div className="auth-card">
           <div className="auth-header">
             <div className="auth-logo-mobile">{brandName}</div>
+
+            {tagline && (
+              <div className="auth-mobile-intro">
+                <p className="auth-mobile-tagline">{tagline}</p>
+              </div>
+            )}
+
             <h1>Welcome back</h1>
             <p>Sign in to continue to your dashboard</p>
           </div>
@@ -245,6 +253,27 @@ export default function Login() {
               Online registration has been turned off by the administrator.
             </p>
           )}
+        </div>
+
+        {offerCategories.length > 0 && (
+          <div className="auth-mobile-footer">
+            <span className="auth-mobile-footer-title">What we offer</span>
+            <div className="auth-mobile-footer-categories">
+              {offerCategories.map((cat) => (
+                <div className="auth-mobile-footer-category" key={cat.id}>
+                  <span className="auth-mobile-footer-category-name">
+                    {cat.name}
+                  </span>
+                  {cat.subCategories?.map((sub) => (
+                    <span className="auth-mobile-footer-chip" key={sub.id}>
+                      {sub.name}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         </div>
       </div>
     </div>

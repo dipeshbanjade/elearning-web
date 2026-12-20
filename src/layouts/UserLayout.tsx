@@ -10,6 +10,7 @@ import {
   Library,
   LogOut,
   Search,
+  X,
 } from "lucide-react";
 import LoginApi from "../api/login";
 import { getStoredUser, clearStoredUser } from "../helper/helper";
@@ -161,7 +162,21 @@ export default function UserLayout({ children }: Props) {
               }
             }}
           />
+          {/* "Ctrl K" only makes sense with a keyboard — on the mobile
+              panel (no physical shortcut) a close button belongs there
+              instead. */}
           <kbd className="nav-search-kbd">Ctrl K</kbd>
+          <button
+            type="button"
+            className="nav-search-close-btn"
+            aria-label="Close search"
+            onClick={() => {
+              setSearchOpen(false);
+              setMobileSearchOpen(false);
+            }}
+          >
+            <X size={16} />
+          </button>
 
           {searchOpen && search.trim() && (
             <div className="nav-search-dropdown">
