@@ -363,6 +363,15 @@ body {
       outline: none;
       transition: border-color .15s, box-shadow .15s;
 
+      // Below 16px, iOS/Android auto-zoom the page on focus to make the
+      // text legible — that's the "jumps sideways when I tap a field"
+      // behavior. Bumping to 16px only where this form is the whole
+      // screen (no brand panel) stops it without resizing the desktop
+      // inputs.
+      @media (max-width: 991px) {
+        font-size: 16px;
+      }
+
       &::placeholder { color: #94A3B8; }
 
       &:focus {

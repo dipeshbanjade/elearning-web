@@ -310,6 +310,12 @@ svg.lucide {
       .nav-search-close-btn {
         display: flex;
       }
+
+      // Below 16px, iOS/Android auto-zoom the page on focus to make the
+      // text legible — that's the horizontal-shift-on-tap behavior.
+      input {
+        font-size: 16px;
+      }
     }
   }
 
